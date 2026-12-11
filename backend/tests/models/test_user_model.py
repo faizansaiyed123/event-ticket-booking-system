@@ -113,8 +113,20 @@ async def test_user_password_hash_cannot_be_blank(model_database) -> None:
     session_factory = async_sessionmaker(model_database)
 
     async with session_factory() as session:
-        user = await _add_user(session, password_hash="   ")
-        assert user.password_hash.strip()
+        session.add(
+            User(
+                id=uuid4(),
+                email="blank-password@example.com",
+                password_hash="   ",
+                role="user",
+                is_active=True,
+                created_at=datetime.now(timezone.utc),
+                updated_at=datetime.now(timezone.utc),
+            )
+        )
+
+        with pytest.raises(IntegrityError):
+            await session.flush()
 
 
 async def test_user_can_be_loaded_by_normalized_email(model_database) -> None:

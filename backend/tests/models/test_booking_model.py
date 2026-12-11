@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 from sqlalchemy import update
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.models import Booking, Event, User
@@ -117,7 +117,7 @@ async def test_booking_price_snapshot_must_be_finite_and_non_negative(
 
     async with session_factory() as session:
         user, event = await _create_user_and_event(session)
-        with pytest.raises(IntegrityError):
+        with pytest.raises((DataError, IntegrityError)):
             await _add_booking(
                 session,
                 user.id,
@@ -141,7 +141,7 @@ async def test_booking_total_price_must_be_finite_and_non_negative(model_databas
 
     async with session_factory() as session:
         user, event = await _create_user_and_event(session)
-        with pytest.raises(IntegrityError):
+        with pytest.raises((DataError, IntegrityError)):
             await _add_booking(
                 session,
                 user.id,

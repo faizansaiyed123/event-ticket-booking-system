@@ -5,7 +5,7 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.models import Event, User
@@ -130,23 +130,23 @@ async def test_event_ticket_price_must_be_finite_and_non_negative(
 
     async with session_factory() as session:
         user = await _add_user(session)
-        with pytest.raises(IntegrityError):
+        with pytest.raises((DataError, IntegrityError)):
             await _add_event(session, user.id, ticket_price=ticket_price)
 
 
-@pytest.mark.parametrize("deleted_at,deleted_by", [
-    (datetime.now(timezone.utc), None),
-    (None, uuid4()),
-])
+@pytest.mark.parametrize("has_timestamp,has_actor", [(True, False), (False, True)])
 async def test_event_soft_delete_fields_must_be_set_together(
     model_database,
-    deleted_at: datetime | None,
-    deleted_by,
+    has_timestamp: bool,
+    has_actor: bool,
 ) -> None:
     session_factory = async_sessionmaker(model_database)
 
     async with session_factory() as session:
         user = await _add_user(session)
+        deleted_at = datetime.now(timezone.utc) if has_timestamp else None
+        deleted_by = user.id if has_actor else None
+
         with pytest.raises(IntegrityError):
             await _add_event(session, user.id, deleted_at=deleted_at, deleted_by=deleted_by)
 
