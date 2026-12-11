@@ -7,6 +7,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
 
+DEFAULT_DB_POOL_SIZE = 5
+DEFAULT_DB_MAX_OVERFLOW = 10
+
 
 class Settings(BaseSettings):
     """Runtime settings loaded from environment variables or a local .env file."""
@@ -18,8 +21,8 @@ class Settings(BaseSettings):
     )
 
     database_url: str
-    db_pool_size: int = Field(default=5, gt=0)
-    db_max_overflow: int = Field(default=10, ge=0)
+    db_pool_size: int = Field(default=DEFAULT_DB_POOL_SIZE, gt=0)
+    db_max_overflow: int = Field(default=DEFAULT_DB_MAX_OVERFLOW, ge=0)
 
     @field_validator("database_url")
     @classmethod

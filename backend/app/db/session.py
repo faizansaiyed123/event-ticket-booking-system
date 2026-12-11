@@ -9,8 +9,11 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from app.core.config import get_settings
-
+from app.core.config import (
+    DEFAULT_DB_MAX_OVERFLOW,
+    DEFAULT_DB_POOL_SIZE,
+    get_settings,
+)
 
 _engine: AsyncEngine | None = None
 _session_factory: async_sessionmaker[AsyncSession] | None = None
@@ -19,8 +22,8 @@ _session_factory: async_sessionmaker[AsyncSession] | None = None
 def create_database_engine(
     database_url: str,
     *,
-    pool_size: int = 5,
-    max_overflow: int = 10,
+    pool_size: int = DEFAULT_DB_POOL_SIZE,
+    max_overflow: int = DEFAULT_DB_MAX_OVERFLOW,
 ) -> AsyncEngine:
     """Create an async SQLAlchemy engine with connection health checks."""
     return create_async_engine(

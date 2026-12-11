@@ -8,7 +8,6 @@ from sqlalchemy.sql import text
 
 from app.db import session as database_session
 
-
 pytestmark = pytest.mark.integration
 
 
