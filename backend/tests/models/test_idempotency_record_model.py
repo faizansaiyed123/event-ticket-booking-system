@@ -131,7 +131,11 @@ async def test_same_key_can_be_used_for_a_different_operation_or_user(model_data
         ("request_hash", b"x" * 33),
     ],
 )
-async def test_idempotency_hashes_must_be_32_bytes(model_database, field: str, value: bytes) -> None:
+async def test_idempotency_hashes_must_be_32_bytes(
+    model_database,
+    field: str,
+    value: bytes,
+) -> None:
     factory = async_sessionmaker(model_database)
     async with factory() as session:
         user = await _add_user(session)
