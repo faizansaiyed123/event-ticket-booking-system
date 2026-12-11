@@ -25,6 +25,7 @@ from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.models.booking import Booking
+    from app.models.idempotency_record import IdempotencyRecord
 
 
 class Event(Base):
@@ -118,5 +119,11 @@ class Event(Base):
 
     bookings: Mapped[list[Booking]] = relationship(
         back_populates="event",
+        passive_deletes="all",
+    )
+
+    idempotency_records: Mapped[list[IdempotencyRecord]] = relationship(
+        back_populates="event",
+        foreign_keys="IdempotencyRecord.event_id",
         passive_deletes="all",
     )

@@ -23,6 +23,9 @@ from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.models.booking import Booking
+    from app.models.idempotency_record import IdempotencyRecord
+    from app.models.security_event import SecurityEvent
+    from app.models.user_session import UserSession
 
 
 class User(Base):
@@ -81,5 +84,19 @@ class User(Base):
 
     bookings: Mapped[list[Booking]] = relationship(
         back_populates="user",
+        passive_deletes="all",
+    )
+
+    sessions: Mapped[list[UserSession]] = relationship(
+        back_populates="user",
+        passive_deletes="all",
+    )
+    idempotency_records: Mapped[list[IdempotencyRecord]] = relationship(
+        back_populates="user",
+        passive_deletes="all",
+    )
+    security_events: Mapped[list[SecurityEvent]] = relationship(
+        back_populates="user",
+        foreign_keys="SecurityEvent.user_id",
         passive_deletes="all",
     )
