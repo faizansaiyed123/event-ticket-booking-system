@@ -8,6 +8,11 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.sql import text
 
+from app.db.base import Base
+from app.models import Booking, Event, User
+
+MODEL_CLASSES = (User, Event, Booking)
+
 
 @pytest.fixture(scope="session")
 def test_database_url() -> str:
@@ -60,3 +65,18 @@ async def postgres_engine(test_database_url: str) -> AsyncEngine:
         yield engine
     finally:
         await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def model_database(postgres_engine: AsyncEngine) -> AsyncEngine:
+    """Create the core model tables in the dedicated test database for one test."""
+    assert len(MODEL_CLASSES) == 3
+
+    async with postgres_engine.begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)
+
+    try:
+        yield postgres_engine
+    finally:
+        async with postgres_engine.begin() as connection:
+            await connection.run_sync(Base.metadata.drop_all)

@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "step-1/**"
+      - "step-2/**"
     paths:
       - "backend/**"
       - ".github/workflows/backend-tests.yml"
