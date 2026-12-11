@@ -143,6 +143,6 @@ async def test_security_event_references_are_set_null_when_user_and_session_are_
             )
         ).scalar_one()
         assert stored_event.event_type == "login_succeeded"
-        assert stored_event.details == {"}
+        assert stored_event.details == {}
 
 
