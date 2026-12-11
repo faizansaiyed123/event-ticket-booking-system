@@ -1,0 +1,1 @@
+"""Shared SQLAlchemy model metadata will be defined here."""
