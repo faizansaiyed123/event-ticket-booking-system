@@ -1,20 +1,26 @@
-"""Booking request and response schema placeholders for the RED phase."""
+"""Booking request and response schemas."""
 
 from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
+
+MAX_POSTGRES_INT = 2_147_483_647
 
 
 class BookTicketsRequest(BaseModel):
     """Ticket booking request payload."""
 
-    tickets: int
+    model_config = ConfigDict(extra="forbid")
+
+    tickets: StrictInt = Field(gt=0, le=MAX_POSTGRES_INT)
 
 
 class BookingEventSummary(BaseModel):
     """Event details included with a booking."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: UUID
     event_code: str
@@ -26,6 +32,8 @@ class BookingEventSummary(BaseModel):
 
 class BookingResponse(BaseModel):
     """Public representation of a user's ticket booking."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: UUID
     event_id: UUID
