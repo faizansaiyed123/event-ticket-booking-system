@@ -1,6 +1,6 @@
 """Events API routes."""
 
-from typing import Annotated
+from typing import Annotated, NoReturn
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -34,6 +34,20 @@ from app.services.event_service import (
 router = APIRouter(prefix="/events", tags=["events"])
 
 
+def _raise_event_http_error(error: Exception) -> NoReturn:
+    if isinstance(error, EventNotFoundError):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error),
+        ) from error
+    if isinstance(error, (DuplicateEventCodeError, SeatCapacityConflictError)):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error),
+        ) from error
+    raise error
+
+
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
@@ -48,10 +62,7 @@ async def create_event_endpoint(
     try:
         event = await create_event(session, payload, admin_user=admin_user)
     except DuplicateEventCodeError as error:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="An event with this event code already exists.",
-        ) from error
+        _raise_event_http_error(error)
     return EventResponse.model_validate(event)
 
 
@@ -66,7 +77,7 @@ async def list_events_endpoint(
 ) -> EventListResponse:
     """List all non-deleted upcoming events."""
     events = await list_upcoming_events(session)
-    return EventListResponse(events=events)
+    return EventListResponse(events=[EventResponse.model_validate(event) for event in events])
 
 
 @router.get(
@@ -81,7 +92,7 @@ async def search_events_endpoint(
 ) -> EventListResponse:
     """Search non-deleted upcoming events by optional filters."""
     events = await search_events(session, filters)
-    return EventListResponse(events=events)
+    return EventListResponse(events=[EventResponse.model_validate(event) for event in events])
 
 
 @router.put(
@@ -98,21 +109,8 @@ async def update_event_endpoint(
     """Update an active event (admin only)."""
     try:
         event = await update_event(session, event_id, payload, admin_user=admin_user)
-    except EventNotFoundError as error:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Event not found.",
-        ) from error
-    except DuplicateEventCodeError as error:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="An event with this event code already exists.",
-        ) from error
-    except SeatCapacityConflictError as error:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Total seats cannot be reduced below already booked seats.",
-        ) from error
+    except (EventNotFoundError, DuplicateEventCodeError, SeatCapacityConflictError) as error:
+        _raise_event_http_error(error)
     return EventResponse.model_validate(event)
 
 
@@ -130,10 +128,7 @@ async def delete_event_endpoint(
     try:
         await delete_event(session, event_id, admin_user=admin_user)
     except EventNotFoundError as error:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Event not found.",
-        ) from error
+        _raise_event_http_error(error)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -151,14 +146,6 @@ async def add_seats_endpoint(
     """Atomically add seats to an active event (admin only)."""
     try:
         event = await add_event_seats(session, event_id, payload, admin_user=admin_user)
-    except EventNotFoundError as error:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Event not found.",
-        ) from error
-    except SeatCapacityConflictError as error:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Resulting seat capacity exceeds supported limit.",
-        ) from error
+    except (EventNotFoundError, SeatCapacityConflictError) as error:
+        _raise_event_http_error(error)
     return EventResponse.model_validate(event)

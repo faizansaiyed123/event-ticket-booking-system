@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import Select, select, update
 from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -25,8 +25,20 @@ def _escape_like_pattern(value: str) -> str:
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-def _is_duplicate_event_code_error(error: IntegrityError) -> bool:
-    return "uq_events_event_code" in str(error.orig)
+def _upcoming_events_query(now: datetime) -> Select[tuple[Event]]:
+    return select(Event).where(Event.deleted_at.is_(None), Event.start_time > now)
+
+
+async def _commit_event_write(session: AsyncSession) -> None:
+    try:
+        await session.commit()
+    except IntegrityError as error:
+        await session.rollback()
+        if "uq_events_event_code" in str(error.orig):
+            raise DuplicateEventCodeError(
+                "An event with this event code already exists."
+            ) from error
+        raise
 
 
 async def create_event(
@@ -35,7 +47,7 @@ async def create_event(
     *,
     admin_user: User,
 ) -> Event:
-    """Create a new event with unique normalized event code."""
+    """Create a new event with a unique normalized event code."""
     event = Event(
         event_code=payload.event_code,
         name=payload.name,
@@ -48,28 +60,16 @@ async def create_event(
         created_by=admin_user.id,
     )
     session.add(event)
-
-    try:
-        await session.commit()
-    except IntegrityError as error:
-        await session.rollback()
-        if _is_duplicate_event_code_error(error):
-            raise DuplicateEventCodeError(
-                "An event with this event code already exists."
-            ) from error
-        raise
-
+    await _commit_event_write(session)
     await session.refresh(event)
     return event
 
 
 async def list_upcoming_events(session: AsyncSession) -> list[Event]:
     """Return non-deleted upcoming events in deterministic chronological order."""
-    now = datetime.now(timezone.utc)
-    statement = (
-        select(Event)
-        .where(Event.deleted_at.is_(None), Event.start_time > now)
-        .order_by(Event.start_time.asc(), Event.id.asc())
+    statement = _upcoming_events_query(datetime.now(timezone.utc)).order_by(
+        Event.start_time.asc(),
+        Event.id.asc(),
     )
     return list((await session.execute(statement)).scalars().all())
 
@@ -79,8 +79,7 @@ async def search_events(
     filters: EventSearchParams,
 ) -> list[Event]:
     """Search non-deleted upcoming events matching the provided filters."""
-    now = datetime.now(timezone.utc)
-    statement = select(Event).where(Event.deleted_at.is_(None), Event.start_time > now)
+    statement = _upcoming_events_query(datetime.now(timezone.utc))
 
     if filters.name is not None:
         statement = statement.where(
@@ -138,16 +137,7 @@ async def update_event(
     event.updated_by = admin_user.id
     event.updated_at = datetime.now(timezone.utc)
 
-    try:
-        await session.commit()
-    except IntegrityError as error:
-        await session.rollback()
-        if _is_duplicate_event_code_error(error):
-            raise DuplicateEventCodeError(
-                "An event with this event code already exists."
-            ) from error
-        raise
-
+    await _commit_event_write(session)
     await session.refresh(event)
     return event
 

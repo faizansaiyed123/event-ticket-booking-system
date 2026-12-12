@@ -9,6 +9,7 @@ from pydantic import (
     ConfigDict,
     Field,
     StrictInt,
+    ValidationInfo,
     field_validator,
     model_validator,
 )
@@ -47,15 +48,10 @@ class _EventWriteBase(BaseModel):
     def normalize_event_code(cls, value: str) -> str:
         return _require_non_blank_trimmed(value, "event_code").upper()
 
-    @field_validator("name")
+    @field_validator("name", "venue")
     @classmethod
-    def validate_name(cls, value: str) -> str:
-        return _require_non_blank_trimmed(value, "name")
-
-    @field_validator("venue")
-    @classmethod
-    def validate_venue(cls, value: str) -> str:
-        return _require_non_blank_trimmed(value, "venue")
+    def validate_required_text(cls, value: str, info: ValidationInfo) -> str:
+        return _require_non_blank_trimmed(value, info.field_name or "field")
 
     @field_validator("category")
     @classmethod
