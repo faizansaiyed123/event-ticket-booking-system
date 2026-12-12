@@ -1,8 +1,13 @@
-"""PostgreSQL-backed rate limiting placeholder for the RED phase."""
+"""PostgreSQL-backed rate limiting service."""
 
-from datetime import datetime
+import math
+from datetime import datetime, timedelta, timezone
 
+from sqlalchemy import case
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import AuthRateLimit
 
 
 class RateLimitExceededError(Exception):
@@ -22,5 +27,35 @@ async def consume_rate_limit(
     window_seconds: int,
     now: datetime | None = None,
 ) -> int:
-    """Increment a PostgreSQL rate-limit bucket and return retry-after if exceeded."""
-    raise NotImplementedError("PostgreSQL rate limiting has not been implemented yet.")
+    """Increment a PostgreSQL rate-limit bucket and return remaining attempts."""
+    current_time = now or datetime.now(timezone.utc)
+    window_cutoff = current_time - timedelta(seconds=window_seconds)
+
+    statement = insert(AuthRateLimit).values(
+        key=key,
+        attempt_count=1,
+        window_started_at=current_time,
+        updated_at=current_time,
+    )
+    statement = statement.on_conflict_do_update(
+        index_elements=[AuthRateLimit.key],
+        set_={
+            "attempt_count": case(
+                (AuthRateLimit.window_started_at <= window_cutoff, 1),
+                else_=AuthRateLimit.attempt_count + 1,
+            ),
+            "window_started_at": case(
+                (AuthRateLimit.window_started_at <= window_cutoff, current_time),
+                else_=AuthRateLimit.window_started_at,
+            ),
+            "updated_at": current_time,
+        },
+    ).returning(AuthRateLimit.attempt_count, AuthRateLimit.window_started_at)
+
+    attempt_count, window_started_at = (await session.execute(statement)).one()
+    if attempt_count > limit:
+        window_end = window_started_at + timedelta(seconds=window_seconds)
+        retry_after = max(1, math.ceil((window_end - current_time).total_seconds()))
+        raise RateLimitExceededError(retry_after_seconds=retry_after, scope=key)
+
+    return limit - attempt_count
