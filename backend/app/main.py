@@ -1,4 +1,11 @@
-"""Backend application entry point.
+"""Backend application entry point."""
 
-The FastAPI application will be configured in a later setup step.
-"""
+from fastapi import FastAPI
+
+
+def create_app() -> FastAPI:
+    """Create the FastAPI application placeholder."""
+    return FastAPI(title="Event Ticket Booking System")
+
+
+app = create_app()
