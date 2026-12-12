@@ -19,3 +19,27 @@ class EventNotFoundError(Exception):
 
 class SeatCapacityConflictError(Exception):
     """Raised when an event seat capacity update conflicts with existing bookings."""
+
+
+class BookingNotFoundError(Exception):
+    """Raised when a target booking does not exist."""
+
+
+class BookingForbiddenError(Exception):
+    """Raised when a user tries to access or cancel another user's booking."""
+
+
+class BookingAlreadyCancelledError(Exception):
+    """Raised when trying to cancel an already-cancelled booking."""
+
+
+class EventAlreadyStartedError(Exception):
+    """Raised when booking or cancelling an event whose start time has passed."""
+
+
+class InsufficientSeatsError(Exception):
+    """Raised when an event does not have enough available seats."""
+
+
+class IdempotencyConflictError(Exception):
+    """Raised when an idempotency key is reused with a different request payload."""
