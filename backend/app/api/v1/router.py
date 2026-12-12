@@ -1,1 +1,0 @@
-"""Assembly point for versioned API routes."""
