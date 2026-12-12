@@ -4,7 +4,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, NoReturn
 from uuid import UUID
 
 from sqlalchemy import select
@@ -67,6 +67,11 @@ def _serialize_booking(booking: Booking, event: Event) -> dict[str, Any]:
     return response.model_dump(mode="json")
 
 
+async def _abort_transaction(session: AsyncSession, error: Exception) -> NoReturn:
+    await session.rollback()
+    raise error
+
+
 async def _claim_or_replay_idempotency(
     session: AsyncSession,
     *,
@@ -111,9 +116,11 @@ async def _claim_or_replay_idempotency(
             continue
 
         if existing.request_hash != request_hash:
-            await session.rollback()
-            raise IdempotencyConflictError(
-                "Idempotency key was already used with a different request payload."
+            await _abort_transaction(
+                session,
+                IdempotencyConflictError(
+                    "Idempotency key was already used with a different request payload."
+                ),
             )
 
         if (
@@ -127,6 +134,27 @@ async def _claim_or_replay_idempotency(
             )
             await session.rollback()
             return result
+
+
+async def _lock_bookable_event(
+    session: AsyncSession,
+    event_id: UUID,
+    *,
+    requested_tickets: int,
+    now: datetime,
+) -> Event:
+    event = (
+        await session.execute(select(Event).where(Event.id == event_id).with_for_update())
+    ).scalar_one_or_none()
+
+    if event is None or event.deleted_at is not None:
+        await _abort_transaction(session, EventNotFoundError("Event not found."))
+    if event.start_time <= now:
+        await _abort_transaction(session, EventAlreadyStartedError("Event has already started."))
+    if event.seats_available < requested_tickets:
+        await _abort_transaction(session, InsufficientSeatsError("Not enough seats available."))
+
+    return event
 
 
 async def book_tickets(
@@ -153,21 +181,12 @@ async def book_tickets(
         idempotency_record = outcome
 
     now = datetime.now(timezone.utc)
-    event = (
-        await session.execute(select(Event).where(Event.id == event_id).with_for_update())
-    ).scalar_one_or_none()
-
-    if event is None or event.deleted_at is not None:
-        await session.rollback()
-        raise EventNotFoundError("Event not found.")
-
-    if event.start_time <= now:
-        await session.rollback()
-        raise EventAlreadyStartedError("Event has already started.")
-
-    if event.seats_available < payload.tickets:
-        await session.rollback()
-        raise InsufficientSeatsError("Not enough seats available.")
+    event = await _lock_bookable_event(
+        session,
+        event_id,
+        requested_tickets=payload.tickets,
+        now=now,
+    )
 
     event.seats_available = event.seats_available - payload.tickets
     event.updated_at = now
@@ -230,27 +249,28 @@ async def cancel_booking(
     ).scalar_one_or_none()
 
     if booking is None:
-        await session.rollback()
-        raise BookingNotFoundError("Booking not found.")
-
+        await _abort_transaction(session, BookingNotFoundError("Booking not found."))
     if booking.user_id != current_user.id:
-        await session.rollback()
-        raise BookingForbiddenError("You do not have permission to cancel this booking.")
-
+        await _abort_transaction(
+            session,
+            BookingForbiddenError("You do not have permission to cancel this booking."),
+        )
     if booking.status == "cancelled":
-        await session.rollback()
-        raise BookingAlreadyCancelledError("Booking has already been cancelled.")
+        await _abort_transaction(
+            session,
+            BookingAlreadyCancelledError("Booking has already been cancelled."),
+        )
 
     event = (
         await session.execute(select(Event).where(Event.id == booking.event_id).with_for_update())
     ).scalar_one_or_none()
     if event is None:
-        await session.rollback()
-        raise EventNotFoundError("Event not found.")
-
+        await _abort_transaction(session, EventNotFoundError("Event not found."))
     if event.start_time <= now:
-        await session.rollback()
-        raise EventAlreadyStartedError("Cannot cancel a booking after the event has started.")
+        await _abort_transaction(
+            session,
+            EventAlreadyStartedError("Cannot cancel a booking after the event has started."),
+        )
 
     booking.status = "cancelled"
     booking.cancelled_at = now
