@@ -40,7 +40,11 @@ def _build_alembic_config(
     *,
     stdout: io.StringIO | None = None,
 ) -> Config:
-    config = Config(str(ALEMBIC_INI_PATH), stdout=stdout)
+    config = (
+        Config(str(ALEMBIC_INI_PATH), stdout=stdout)
+        if stdout is not None
+        else Config(str(ALEMBIC_INI_PATH))
+    )
     if database_url is not None:
         config.set_main_option("sqlalchemy.url", database_url)
     return config
