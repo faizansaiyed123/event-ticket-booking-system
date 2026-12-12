@@ -87,6 +87,7 @@ async def test_register_creates_user_with_argon2id_hash_and_security_event(
             json={
                 "email": "  Alice@Example.COM  ",
                 "password": "StrongPassword123!",
+                "confirm_password": "StrongPassword123!",
             },
             headers={"User-Agent": "pytest-auth-client/1.0"},
         )
@@ -134,11 +135,19 @@ async def test_register_rejects_duplicate_email_with_409_and_logs_security_event
     ) as client:
         first = await client.post(
             "/api/auth/register",
-            json={"email": "alice@example.com", "password": "StrongPassword123!"},
+            json={
+                "email": "alice@example.com",
+                "password": "StrongPassword123!",
+                "confirm_password": "StrongPassword123!",
+            },
         )
         second = await client.post(
             "/api/auth/register",
-            json={"email": "  ALICE@example.com ", "password": "AnotherPassword123!"},
+            json={
+                "email": "  ALICE@example.com ",
+                "password": "AnotherPassword123!",
+                "confirm_password": "AnotherPassword123!",
+            },
         )
 
     assert first.status_code == 201
@@ -159,19 +168,50 @@ async def test_register_rejects_duplicate_email_with_409_and_logs_security_event
 @pytest.mark.parametrize(
     "body",
     [
-        {"email": "not-an-email", "password": "StrongPassword123!"},
-        {"email": "user@example.com", "password": "short1"},
-        {"email": "user@example.com", "password": "onlyletters"},
-        {"email": "user@example.com", "password": "1234567890"},
-        {"email": "user@example.com", "password": "        1"},
+        {
+            "email": "not-an-email",
+            "password": "StrongPassword123!",
+            "confirm_password": "StrongPassword123!",
+        },
         {
             "email": "user@example.com",
             "password": "StrongPassword123!",
+        },
+        {
+            "email": "user@example.com",
+            "password": "StrongPassword123!",
+            "confirm_password": "DifferentPassword123!",
+        },
+        {
+            "email": "user@example.com",
+            "password": "short1",
+            "confirm_password": "short1",
+        },
+        {
+            "email": "user@example.com",
+            "password": "onlyletters",
+            "confirm_password": "onlyletters",
+        },
+        {
+            "email": "user@example.com",
+            "password": "1234567890",
+            "confirm_password": "1234567890",
+        },
+        {
+            "email": "user@example.com",
+            "password": "        1",
+            "confirm_password": "        1",
+        },
+        {
+            "email": "user@example.com",
+            "password": "StrongPassword123!",
+            "confirm_password": "StrongPassword123!",
             "role": "admin",
         },
         {
             "email": "user@example.com",
             "password": "StrongPassword123!",
+            "confirm_password": "StrongPassword123!",
             "is_active": False,
         },
     ],
@@ -215,11 +255,19 @@ async def test_register_rate_limit_persists_in_postgresql_across_app_instances(
     ) as client_one:
         r1 = await client_one.post(
             "/api/auth/register",
-            json={"email": "u1@example.com", "password": "StrongPassword123!"},
+            json={
+                "email": "u1@example.com",
+                "password": "StrongPassword123!",
+                "confirm_password": "StrongPassword123!",
+            },
         )
         r2 = await client_one.post(
             "/api/auth/register",
-            json={"email": "u2@example.com", "password": "StrongPassword123!"},
+            json={
+                "email": "u2@example.com",
+                "password": "StrongPassword123!",
+                "confirm_password": "StrongPassword123!",
+            },
         )
 
     assert r1.status_code == 201
@@ -231,7 +279,11 @@ async def test_register_rate_limit_persists_in_postgresql_across_app_instances(
     ) as client_two:
         r3 = await client_two.post(
             "/api/auth/register",
-            json={"email": "u3@example.com", "password": "StrongPassword123!"},
+            json={
+                "email": "u3@example.com",
+                "password": "StrongPassword123!",
+                "confirm_password": "StrongPassword123!",
+            },
         )
 
     assert r3.status_code == 429
@@ -261,7 +313,11 @@ async def test_login_issues_jwt_access_token_httponly_cookie_session_and_audit_e
     ) as client:
         register_response = await client.post(
             "/api/auth/register",
-            json={"email": "alice@example.com", "password": "StrongPassword123!"},
+            json={
+                "email": "alice@example.com",
+                "password": "StrongPassword123!",
+                "confirm_password": "StrongPassword123!",
+            },
         )
         assert register_response.status_code == 201
 
@@ -270,7 +326,6 @@ async def test_login_issues_jwt_access_token_httponly_cookie_session_and_audit_e
             json={
                 "email": "  ALICE@example.com ",
                 "password": "StrongPassword123!",
-                "device_name": "Chrome on Windows",
             },
             headers={"User-Agent": "Mozilla/5.0 TestBrowser"},
         )
@@ -309,7 +364,7 @@ async def test_login_issues_jwt_access_token_httponly_cookie_session_and_audit_e
             await session.execute(select(UserSession).where(UserSession.user_id == user.id))
         ).scalar_one()
         assert str(user_session.id) == body["session_id"]
-        assert user_session.device_name == "Chrome on Windows"
+        assert user_session.device_name is None
         assert user_session.user_agent == "Mozilla/5.0 TestBrowser"
         assert str(user_session.created_ip) == "198.51.100.25"
         assert str(user_session.last_ip) == "198.51.100.25"
@@ -460,6 +515,11 @@ async def test_login_rate_limit_persists_in_postgresql_across_app_instances(
         {"email": "not-an-email", "password": "StrongPassword123!"},
         {"email": "user@example.com", "password": ""},
         {"email": "user@example.com", "password": "   "},
+        {
+            "email": "user@example.com",
+            "password": "StrongPassword123!",
+            "device_name": "Chrome on Windows",
+        },
         {
             "email": "user@example.com",
             "password": "StrongPassword123!",

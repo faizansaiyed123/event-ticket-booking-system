@@ -58,7 +58,7 @@ def test_create_and_decode_access_token_round_trip() -> None:
     settings = _make_settings(access_token_ttl_minutes=10)
     user_id = uuid4()
     session_id = uuid4()
-    now = datetime(2026, 12, 12, 12, 0, 0, tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc).replace(microsecond=0)
 
     token, expires_in = create_access_token(
         user_id=user_id,
@@ -124,8 +124,12 @@ def test_decode_access_token_rejects_expired_tampered_or_wrong_secret() -> None:
 
 
 @pytest.mark.parametrize("secret", [None, "", "   ", "too-short-secret"])
-def test_access_token_requires_strong_configured_jwt_secret(secret: str | None) -> None:
+def test_access_token_requires_strong_configured_jwt_secret(
+    monkeypatch: pytest.MonkeyPatch,
+    secret: str | None,
+) -> None:
     if secret is None:
+        monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
         settings = Settings(_env_file=None, database_url=TEST_DATABASE_URL)
         with pytest.raises(ValueError):
             create_access_token(
