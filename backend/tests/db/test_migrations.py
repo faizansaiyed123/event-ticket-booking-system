@@ -75,6 +75,22 @@ def _compare_schema_to_models(sync_connection) -> list[object]:
     return compare_metadata(migration_context, Base.metadata)
 
 
+async def _assert_integrity_violation(session, instance: object) -> None:
+    with pytest.raises(IntegrityError):
+        async with session.begin_nested():
+            session.add(instance)
+            await session.flush()
+
+
+@pytest.fixture
+def clear_settings_cache():
+    get_settings.cache_clear()
+    try:
+        yield
+    finally:
+        get_settings.cache_clear()
+
+
 @pytest_asyncio.fixture
 async def clean_migration_db(
     postgres_engine: AsyncEngine,
@@ -117,19 +133,16 @@ def test_migration_history_has_single_initial_revision() -> None:
 @pytest.mark.integration
 def test_alembic_offline_upgrade_uses_settings_database_url(
     monkeypatch: pytest.MonkeyPatch,
+    clear_settings_cache,
 ) -> None:
     monkeypatch.setenv(
         "DATABASE_URL",
         "postgresql+asyncpg://event_ticket_app:dev_password@localhost:5433/event_ticket_booking_dev",
     )
-    get_settings.cache_clear()
     output = io.StringIO()
     config = _build_alembic_config(stdout=output)
 
-    try:
-        command.upgrade(config, "head", sql=True)
-    finally:
-        get_settings.cache_clear()
+    command.upgrade(config, "head", sql=True)
 
     rendered_sql = output.getvalue()
     for table_name in EXPECTED_TABLES:
@@ -140,20 +153,17 @@ def test_alembic_offline_upgrade_uses_settings_database_url(
 @pytest.mark.integration
 def test_alembic_offline_upgrade_rejects_invalid_settings_database_url(
     monkeypatch: pytest.MonkeyPatch,
+    clear_settings_cache,
 ) -> None:
     monkeypatch.setenv(
         "DATABASE_URL",
         "postgresql://event_ticket_app:dev_password@localhost:5433/event_ticket_booking_dev",
     )
-    get_settings.cache_clear()
     output = io.StringIO()
     config = _build_alembic_config(stdout=output)
 
-    try:
-        with pytest.raises(ValidationError):
-            command.upgrade(config, "head", sql=True)
-    finally:
-        get_settings.cache_clear()
+    with pytest.raises(ValidationError):
+        command.upgrade(config, "head", sql=True)
 
 
 @pytest.mark.integration
@@ -270,31 +280,25 @@ async def test_migrated_schema_enforces_database_invariants(
         session.add(first_token)
         await session.flush()
 
-        with pytest.raises(IntegrityError):
-            async with session.begin_nested():
-                session.add(User(email="Alice@example.com", password_hash="argon2id$test-hash"))
-                await session.flush()
-
-        with pytest.raises(IntegrityError):
-            async with session.begin_nested():
-                session.add(
-                    Booking(
-                        user_id=user.id,
-                        event_id=event.id,
-                        tickets=2,
-                        ticket_price_at_booking=Decimal("49.50"),
-                        total_price=Decimal("50.00"),
-                    )
-                )
-                await session.flush()
-
-        with pytest.raises(IntegrityError):
-            async with session.begin_nested():
-                session.add(
-                    RefreshToken(
-                        session_id=user_session.id,
-                        token_hash=b"b" * 32,
-                        expires_at=now + timedelta(days=1),
-                    )
-                )
-                await session.flush()
+        await _assert_integrity_violation(
+            session,
+            User(email="Alice@example.com", password_hash="argon2id$test-hash"),
+        )
+        await _assert_integrity_violation(
+            session,
+            Booking(
+                user_id=user.id,
+                event_id=event.id,
+                tickets=2,
+                ticket_price_at_booking=Decimal("49.50"),
+                total_price=Decimal("50.00"),
+            ),
+        )
+        await _assert_integrity_violation(
+            session,
+            RefreshToken(
+                session_id=user_session.id,
+                token_hash=b"b" * 32,
+                expires_at=now + timedelta(days=1),
+            ),
+        )

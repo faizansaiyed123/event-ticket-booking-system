@@ -18,6 +18,11 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
+MIGRATION_CONTEXT_OPTIONS = {
+    "target_metadata": target_metadata,
+    "compare_type": True,
+    "compare_server_default": True,
+}
 
 
 def get_database_url() -> str:
@@ -30,12 +35,7 @@ def get_database_url() -> str:
 
 def do_run_migrations(connection: Connection) -> None:
     """Configure the migration context and execute pending migrations."""
-    context.configure(
-        connection=connection,
-        target_metadata=target_metadata,
-        compare_type=True,
-        compare_server_default=True,
-    )
+    context.configure(connection=connection, **MIGRATION_CONTEXT_OPTIONS)
 
     with context.begin_transaction():
         context.run_migrations()
@@ -45,12 +45,10 @@ def run_migrations_offline() -> None:
     """Run migrations in offline mode without a live database connection."""
     context.configure(
         url=get_database_url(),
-        target_metadata=target_metadata,
         output_buffer=config.stdout,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
-        compare_type=True,
-        compare_server_default=True,
+        **MIGRATION_CONTEXT_OPTIONS,
     )
 
     with context.begin_transaction():
@@ -59,7 +57,7 @@ def run_migrations_offline() -> None:
 
 async def run_async_migrations() -> None:
     """Create an async NullPool engine and execute migrations synchronously inside it."""
-    configuration = config.get_section(config.config_ini_section, {})
+    configuration = dict(config.get_section(config.config_ini_section, {}))
     configuration["sqlalchemy.url"] = get_database_url()
 
     connectable = async_engine_from_config(
@@ -78,10 +76,11 @@ async def run_async_migrations() -> None:
 def run_migrations_online() -> None:
     """Run migrations in online mode using an existing connection or async engine."""
     connectable = config.attributes.get("connection", None)
-    if connectable is None:
-        asyncio.run(run_async_migrations())
-    else:
+    if connectable is not None:
         do_run_migrations(connectable)
+        return
+
+    asyncio.run(run_async_migrations())
 
 
 if context.is_offline_mode():
