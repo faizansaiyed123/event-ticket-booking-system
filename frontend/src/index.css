@@ -119,6 +119,10 @@
     animation: none !important;
   }
 
+  .monkey-anim {
+    transition: none !important;
+  }
+
   *,
   *::before,
   *::after {

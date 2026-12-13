@@ -280,4 +280,29 @@ describe("Step 9 User Auth & Upcoming Events SPA", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/unable to reach the server/i);
   });
+
+  it("toggles the authenticated mobile navigation menu and exposes navigation links", async () => {
+    window.sessionStorage.setItem(
+      "event_ticket_booking_auth",
+      JSON.stringify({ accessToken: "jwt-access-token", user: SAMPLE_USER }),
+    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse({ events: [] }));
+
+    const user = userEvent.setup();
+    renderApp(["/"]);
+
+    expect(await screen.findByRole("heading", { name: /no upcoming events/i })).toBeInTheDocument();
+
+    const openMenuBtn = screen.getByRole("button", { name: /open navigation menu/i });
+    await user.click(openMenuBtn);
+
+    const mobileDrawer = document.getElementById("authenticated-mobile-menu");
+    expect(mobileDrawer).not.toBeNull();
+    expect(within(mobileDrawer!).getByRole("link", { name: /upcoming events/i })).toBeInTheDocument();
+    expect(within(mobileDrawer!).getByRole("link", { name: /my bookings/i })).toBeInTheDocument();
+    expect(within(mobileDrawer!).getByRole("button", { name: /log out/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /close navigation menu/i }));
+    expect(document.getElementById("authenticated-mobile-menu")).toBeNull();
+  });
 });

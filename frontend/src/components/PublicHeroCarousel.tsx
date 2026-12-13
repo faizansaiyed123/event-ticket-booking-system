@@ -60,12 +60,12 @@ export function PublicHeroCarousel() {
       return;
     }
 
-    const timer = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       setActiveIndex((current) => (current + 1) % SLIDES.length);
-    }, 5500);
+    }, 4500);
 
-    return () => window.clearInterval(timer);
-  }, [isPaused]);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, isPaused]);
 
   const currentSlide = SLIDES[activeIndex];
 
