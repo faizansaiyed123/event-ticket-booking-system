@@ -554,6 +554,35 @@ async def test_search_events_rejects_invalid_filter_ranges(
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"foobar": "hello"},
+        {"name": "Jazz", "foobar": "hello"},
+    ],
+)
+async def test_search_events_rejects_unknown_query_parameters(
+    model_database: AsyncEngine,
+    test_database_url: str,
+    params: dict[str, str],
+) -> None:
+    settings = _make_settings(test_database_url)
+    app, session_factory = _build_test_app(model_database, settings)
+    _, user_token = await _create_user_with_token(session_factory, settings, role="user")
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="https://testserver",
+    ) as client:
+        response = await client.get(
+            "/api/events/search",
+            params=params,
+            headers=_auth_header(user_token),
+        )
+
+    assert response.status_code == 422
+
+
 # ---------------------------------------------------------------------------
 # Update Event (PUT /api/events/{id})
 # ---------------------------------------------------------------------------

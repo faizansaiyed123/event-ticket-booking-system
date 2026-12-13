@@ -93,6 +93,8 @@ class AddSeatsRequest(BaseModel):
 class EventSearchParams(BaseModel):
     """Validated query parameters for searching upcoming events."""
 
+    model_config = ConfigDict(extra="forbid")
+
     name: str | None = Field(default=None, max_length=255)
     venue: str | None = Field(default=None, max_length=255)
     category: str | None = Field(default=None, max_length=100)
