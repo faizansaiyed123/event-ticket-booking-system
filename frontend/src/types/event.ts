@@ -25,3 +25,17 @@ export interface EventSearchFilters {
   min_price?: string;
   max_price?: string;
 }
+
+export interface EventWriteRequest {
+  event_code: string;
+  name: string;
+  venue: string;
+  category: string;
+  start_time: string;
+  ticket_price: string;
+  total_seats: number;
+}
+
+export interface AddSeatsRequest {
+  seats: number;
+}

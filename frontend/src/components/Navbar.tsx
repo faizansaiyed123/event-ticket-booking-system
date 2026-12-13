@@ -55,6 +55,11 @@ export function Navbar() {
           <NavLink to="/bookings" className={navLinkClass}>
             My Bookings
           </NavLink>
+          {user?.role === "admin" ? (
+            <NavLink to="/admin" className={navLinkClass}>
+              Admin Dashboard
+            </NavLink>
+          ) : null}
         </nav>
       </div>
     </header>

@@ -1,5 +1,11 @@
 import { ApiError, apiRequest } from "./client";
-import type { EventItem, EventListResponse, EventSearchFilters } from "../types/event";
+import type {
+  AddSeatsRequest,
+  EventItem,
+  EventListResponse,
+  EventSearchFilters,
+  EventWriteRequest,
+} from "../types/event";
 
 function isValidEventRecord(item: unknown): item is EventItem {
   if (!item || typeof item !== "object") {
@@ -8,6 +14,7 @@ function isValidEventRecord(item: unknown): item is EventItem {
   const candidate = item as Partial<EventItem>;
   return (
     typeof candidate.id === "string" &&
+    typeof candidate.event_code === "string" &&
     typeof candidate.name === "string" &&
     typeof candidate.venue === "string" &&
     typeof candidate.category === "string" &&
@@ -15,6 +22,13 @@ function isValidEventRecord(item: unknown): item is EventItem {
     typeof candidate.seats_available === "number" &&
     typeof candidate.total_seats === "number"
   );
+}
+
+function assertEventRecord(response: unknown): EventItem {
+  if (!isValidEventRecord(response)) {
+    throw new ApiError(500, "Received an unexpected event format from the server.");
+  }
+  return response;
 }
 
 function normalizeEventListResponse(response: unknown): EventItem[] {
@@ -72,4 +86,66 @@ export async function searchUpcomingEvents(
     signal,
   });
   return normalizeEventListResponse(response);
+}
+
+export async function createEvent(
+  accessToken: string,
+  payload: EventWriteRequest,
+  signal?: AbortSignal,
+): Promise<EventItem> {
+  const response = await apiRequest<EventItem>("/events", {
+    method: "POST",
+    body: payload,
+    accessToken,
+    signal,
+  });
+  return assertEventRecord(response);
+}
+
+export async function updateEvent(
+  accessToken: string,
+  eventId: string,
+  payload: EventWriteRequest,
+  signal?: AbortSignal,
+): Promise<EventItem> {
+  const response = await apiRequest<EventItem>(
+    `/events/${encodeURIComponent(eventId)}`,
+    {
+      method: "PUT",
+      body: payload,
+      accessToken,
+      signal,
+    },
+  );
+  return assertEventRecord(response);
+}
+
+export async function addEventSeats(
+  accessToken: string,
+  eventId: string,
+  payload: AddSeatsRequest,
+  signal?: AbortSignal,
+): Promise<EventItem> {
+  const response = await apiRequest<EventItem>(
+    `/events/${encodeURIComponent(eventId)}/add-seats`,
+    {
+      method: "POST",
+      body: payload,
+      accessToken,
+      signal,
+    },
+  );
+  return assertEventRecord(response);
+}
+
+export async function deleteEvent(
+  accessToken: string,
+  eventId: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  await apiRequest<null>(`/events/${encodeURIComponent(eventId)}`, {
+    method: "DELETE",
+    accessToken,
+    signal,
+  });
 }

@@ -175,3 +175,47 @@ export function parseLocalDateTimeToIso(value: string): string | null {
   }
   return parsed.toISOString();
 }
+
+export function formatIsoToLocalDateTimeInput(isoString: string): string {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const year = date.getFullYear();
+  const month = pad(date.getMonth() + 1);
+  const day = pad(date.getDate());
+  const hours = pad(date.getHours());
+  const minutes = pad(date.getMinutes());
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+export function validatePositiveWholeNumber(
+  rawValue: string,
+  fieldLabel: string,
+): { value: number | null; error: string | null } {
+  const trimmed = rawValue.trim();
+  if (!trimmed) {
+    return { value: null, error: `${fieldLabel} is required.` };
+  }
+  if (!/^\d+$/.test(trimmed)) {
+    return {
+      value: null,
+      error: `${fieldLabel} must be a whole number of at least 1.`,
+    };
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isSafeInteger(parsed) || parsed < 1) {
+    return {
+      value: null,
+      error: `${fieldLabel} must be a whole number of at least 1.`,
+    };
+  }
+  if (parsed > MAX_BOOKING_TICKETS) {
+    return {
+      value: null,
+      error: `${fieldLabel} exceeds the maximum allowed limit.`,
+    };
+  }
+  return { value: parsed, error: null };
+}
