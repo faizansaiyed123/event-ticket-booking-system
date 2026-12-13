@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -63,7 +63,7 @@ const SAMPLE_EVENTS: EventItem[] = [
 ];
 
 describe("Step 9 User Auth & Upcoming Events SPA", () => {
-  it("renders the public homepage at / with slider, capabilities, and Login/Register links when unauthenticated", async () => {
+  it("renders the public homepage at / with slider, capabilities, mobile menu, and footer without auth links", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     const user = userEvent.setup();
     renderApp(["/"]);
@@ -77,6 +77,14 @@ describe("Step 9 User Auth & Upcoming Events SPA", () => {
     expect(screen.getByRole("link", { name: /sign in to book tickets/i })).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link", { name: /create an account/i })).toHaveAttribute("href", "/register");
     expect(fetchSpy).not.toHaveBeenCalled();
+
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).queryByRole("link", { name: /sign in/i })).not.toBeInTheDocument();
+    expect(within(footer).queryByRole("link", { name: /register/i })).not.toBeInTheDocument();
+
+    const menuButton = screen.getByRole("button", { name: /open menu/i });
+    await user.click(menuButton);
+    expect(screen.getByRole("button", { name: /close menu/i })).toHaveAttribute("aria-expanded", "true");
 
     await user.click(screen.getByRole("button", { name: /next slide/i }));
     expect(screen.getByText(/conferences, workshops, and keynote halls/i)).toBeInTheDocument();

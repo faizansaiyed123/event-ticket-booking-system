@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
+import { BrandLogo } from "./ui/BrandLogo";
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
   return isActive
@@ -22,17 +23,9 @@ export function Navbar() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="order-1 inline-flex max-w-[65%] items-center gap-2.5 truncate text-base font-bold tracking-[-0.02em] text-zinc-900 focus:ring-2 focus:ring-[#D94E28] focus:outline-none sm:max-w-none sm:text-lg"
+          className="order-1 max-w-[65%] rounded-lg focus:ring-2 focus:ring-[#D94E28] focus:outline-none sm:max-w-none"
         >
-          <span
-            aria-hidden="true"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#D94E28] text-white shadow-xs"
-          >
-            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
-              <path d="M2.5 5.5A2 2 0 0 1 4.5 3.5h11a2 2 0 0 1 2 2v2.1a1.9 1.9 0 0 0 0 3.8v3.1a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-3.1a1.9 1.9 0 0 0 0-3.8V5.5Z" />
-            </svg>
-          </span>
-          <span className="truncate">Event Ticket Booking</span>
+          <BrandLogo />
         </Link>
 
         <div className="order-2 flex min-w-0 items-center gap-2 sm:gap-3 md:order-3">
