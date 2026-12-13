@@ -1,7 +1,9 @@
 """PostgreSQL integration tests for Events API endpoints (/api/events)."""
 
 import asyncio
+import contextlib
 from collections.abc import AsyncIterator
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import UUID, uuid4
@@ -603,6 +605,107 @@ async def test_update_event_succeeds_for_admin_and_allows_keeping_own_code(
         stored = (await session.execute(select(Event).where(Event.id == event.id))).scalar_one()
         assert stored.updated_by == admin.id
         assert stored.seats_available == 100
+
+
+async def test_concurrent_update_and_booking_preserve_booked_seats(
+    model_database: AsyncEngine,
+    test_database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = _make_settings(test_database_url)
+    app, session_factory = _build_test_app(model_database, settings)
+    admin, admin_token = await _create_user_with_token(session_factory, settings, role="admin")
+    user, user_token = await _create_user_with_token(session_factory, settings, role="user")
+    event = await _seed_event(
+        session_factory,
+        created_by=admin.id,
+        total_seats=100,
+        seats_available=100,
+    )
+
+    is_admin_update_task: ContextVar[bool] = ContextVar("is_admin_update_task", default=False)
+    admin_read_done = asyncio.Event()
+    user_done = asyncio.Event()
+    admin_paused = False
+    original_execute = AsyncSession.execute
+
+    # Warm two pooled connections so connection dial latency does not mask the race.
+    async with model_database.connect() as conn_one, model_database.connect() as conn_two:
+        await conn_one.execute(select(1))
+        await conn_two.execute(select(1))
+
+    async def synchronized_execute(self: AsyncSession, statement, *args, **kwargs):
+        nonlocal admin_paused
+        result = await original_execute(self, statement, *args, **kwargs)
+        if (
+            is_admin_update_task.get()
+            and not admin_paused
+            and getattr(statement, "is_select", False)
+            and any(
+                desc.get("entity") is Event
+                for desc in getattr(statement, "column_descriptions", ())
+            )
+        ):
+            admin_paused = True
+            admin_read_done.set()
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(user_done.wait(), timeout=0.5)
+        return result
+
+    monkeypatch.setattr(AsyncSession, "execute", synchronized_execute)
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="https://testserver",
+    ) as client:
+        async def admin_update():
+            context_token = is_admin_update_task.set(True)
+            try:
+                return await client.put(
+                    f"/api/events/{event.id}",
+                    json=_valid_event_payload(
+                        event_code=event.event_code,
+                        name="Updated Concert",
+                        total_seats=120,
+                    ),
+                    headers=_auth_header(admin_token),
+                )
+            finally:
+                is_admin_update_task.reset(context_token)
+
+        async def user_book():
+            await admin_read_done.wait()
+            try:
+                return await client.post(
+                    f"/api/events/{event.id}/book",
+                    json={"tickets": 2},
+                    headers=_auth_header(user_token),
+                )
+            finally:
+                user_done.set()
+
+        update_resp, book_resp = await asyncio.gather(admin_update(), user_book())
+
+    assert update_resp.status_code == 200
+    assert book_resp.status_code == 201
+
+    async with session_factory() as session:
+        stored_event = (
+            await session.execute(select(Event).where(Event.id == event.id))
+        ).scalar_one()
+        bookings = (
+            await session.execute(
+                select(Booking).where(
+                    Booking.event_id == event.id,
+                    Booking.user_id == user.id,
+                    Booking.status == "confirmed",
+                )
+            )
+        ).scalars().all()
+        assert len(bookings) == 1
+        assert bookings[0].tickets == 2
+        assert stored_event.total_seats == 120
+        assert stored_event.seats_available == 118
 
 
 async def test_update_event_rejects_conflicts_missing_deleted_and_unauthorized(
