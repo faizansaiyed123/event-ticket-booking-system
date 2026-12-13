@@ -139,8 +139,8 @@ This layered separation keeps HTTP transport, validation, business invariants, a
 │   ├── package.json
 │   ├── vite.config.ts
 │   └── vitest.config.ts
-├── prompts/                          # Reserved for complete AI chat histories
-├── screenshots/                      # Reserved for final application screenshots
+├── prompts/                          # Complete unedited AI chat histories for the assessment
+├── screenshots/                      # Final user and admin workflow screenshots
 └── README.md
 ```
 
@@ -418,36 +418,94 @@ All checks below were executed directly against the current repository state:
 ## TDD and Git Workflow
 
 - **Red-Green-Refactor Cadence:** Git history demonstrates explicit test-first commits (`test(...): add failing ...`) followed by feature implementation (`feat(...): ...` / `fix(...): ...`) and cleanup (`refactor(...): ...`) across database setup, models, migrations, API endpoints, concurrency regression fixes, and frontend flows.
-- **Frequent Descriptive Commits:** The repository contains 41 commits on `main` using conventional commit prefixes (`test`, `feat`, `fix`, `refactor`, `style`, `chore`).
-- **AI Co-Authorship:** All 40 AI-assisted commits following the initial commit include explicit `Co-authored-by:` trailers in the commit messages.
+- **Frequent Descriptive Commits:** The repository contains 45 commits on `main` using conventional commit prefixes (`test`, `feat`, `fix`, `refactor`, `style`, `chore`, `docs`).
+- **AI Co-Authorship:** All 41 AI-assisted commits include explicit `Co-authored-by:` trailers (referencing `ChatGPT`, `Antigravity`, and `Gemini`), while the initial repository commit and the 3 manual `docs:` commits do not carry AI co-author trailers.
 
 ---
 
 ## Screenshots
 
-> **Status:** Final application screenshots have **not** been captured or added to `screenshots/` yet. They will be added in the next step prior to final submission.
-
-Once captured, this section will showcase the live application across both user and admin journeys:
+All final user-side and admin-side screenshots from the running application (`http://localhost:5173/`) are stored in [`screenshots/`](./screenshots) and shown below.
 
 ### Normal User Flow
-1. **Registration** (`/register`) — Account creation form and validation feedback *(to be added)*
-2. **Login** (`/login`) — Sign-in form and split-screen layout *(to be added)*
-3. **Upcoming Events** (`/`) — Authenticated event catalog with availability badges *(to be added)*
-4. **Search & Filter** (`/`) — Filtering upcoming events by name, venue, category, date range, and price range *(to be added)*
-5. **Ticket Booking** (`/`) — Booking modal with seat validation and live total calculation *(to be added)*
-6. **Booking Success** (`/`) — Confirmed booking feedback and updated remaining seats *(to be added)*
-7. **My Bookings** (`/bookings`) — Personal bookings list showing confirmed/cancelled status and locked prices *(to be added)*
-8. **Cancellation** (`/bookings`) — Cancelling an eligible booking and verifying status update *(to be added)*
-9. **Responsive UI** — Mobile viewport layout and navigation drawer *(to be added)*
+
+1. **Public Landing Page (`/`)** — Landing page with hero showcase and capability overview for unauthenticated visitors.
+
+   ![Public Landing Page](./screenshots/01-public-landing.png)
+
+2. **User Registration (`/register`)** — Registration form with email, password, and confirm-password validation.
+
+   ![User Registration](./screenshots/02-user-register.png)
+
+3. **User Login (`/login`)** — Sign-in form displaying the account creation confirmation banner.
+
+   ![User Login](./screenshots/03-user-login.png)
+
+4. **Upcoming Events (`/`)** — Authenticated event catalog displaying upcoming events, prices, and remaining seats.
+
+   ![Upcoming Events](./screenshots/04-user-upcoming-events.png)
+
+5. **Search & Filter Events (`/`)** — Filtering upcoming events by category (`Technology`) with active filter status.
+
+   ![Search and Filter Events](./screenshots/05-user-search-filter.png)
+
+6. **Ticket Booking Modal (`/`)** — Selecting ticket quantity (`2` tickets) with live expected total price (`$200.00`).
+
+   ![Ticket Booking Modal](./screenshots/06-user-booking-modal.png)
+
+7. **Booking Confirmation (`/`)** — Confirmed booking feedback and updated remaining seat availability (`48 / 50`).
+
+   ![Booking Confirmation](./screenshots/07-user-booking-success.png)
+
+8. **My Bookings (`/bookings`)** — Personal bookings list showing confirmed booking details, locked unit price, total price, and the Cancel Booking action.
+
+   ![My Bookings](./screenshots/08-user-my-bookings.png)
+
+9. **Booking Cancellation (`/bookings`)** — Booking marked `Cancelled` with confirmation banner and cancellation timestamp.
+
+   ![Booking Cancellation](./screenshots/09-user-cancel-booking.png)
+
+10. **Responsive Mobile UI (`/`)** — Mobile viewport (`390x844`) showing the responsive layout without horizontal overflow.
+
+    ![Responsive Mobile UI](./screenshots/10-user-responsive-mobile.png)
 
 ### Admin Flow
-1. **Admin Login** (`/login`) — Signing in with an admin account *(to be added)*
-2. **Admin Dashboard** (`/admin`) — Event management view and capacity overview *(to be added)*
-3. **Add Event** (`/admin`) — Creating a new event *(to be added)*
-4. **Event Created** (`/admin`) — Newly created event displayed in the management list *(to be added)*
-5. **Update Event** (`/admin`) — Editing event details and seat totals *(to be added)*
-6. **Add Seats** (`/admin`) — Increasing available seat capacity *(to be added)*
-7. **Delete Event** (`/admin`) — Confirming and removing a soft-deleted event *(to be added)*
+
+1. **Admin Login (`/login`)** — Signing in with administrator credentials.
+
+   ![Admin Login](./screenshots/11-admin-login.png)
+
+2. **Admin Navigation View (`/`)** — Authenticated view showing the `Admin Dashboard` navigation link for an admin user.
+
+   ![Admin Navigation View](./screenshots/13-admin_dashboard.png)
+
+3. **Admin Event Management Dashboard (`/admin`)** — Admin dashboard with summary metrics and `Edit`, `Add Seats`, and `Delete` actions.
+
+   ![Admin Dashboard](./screenshots/12-admin-dashboard.png)
+
+4. **Admin Dashboard Overview (`/admin`)** — Full admin event list and capacity summary cards (`110` upcoming events, `10940` available seats, `11121` total capacity).
+
+   ![Admin Dashboard Overview](./screenshots/14-admin_dashboard.png)
+
+5. **Create Event Modal (`/admin` — Blank Form)** — `Create Event` dialog opened from the Admin Dashboard.
+
+   ![Create Event Modal](./screenshots/15-admin_create_event.png)
+
+6. **Add Event Form (`/admin` — Populated)** — `Create Event` dialog filled with event code, category, name, venue, price, total seats, and start date/time.
+
+   ![Populated Create Event Form](./screenshots/13-admin-add-event.png)
+
+7. **Update Event Modal (`/admin`)** — `Update Tech Conference 2026` dialog displaying editable event details and seat total.
+
+   ![Update Event Modal](./screenshots/17-admin_edit_seats.png)
+
+8. **Add Seats Modal (`/admin`)** — `Add Seats` dialog showing current availability (`50 / 50`) and projected availability (`60 / 60`) after adding `10` seats.
+
+   ![Add Seats Modal](./screenshots/16-admin_add_seats.png)
+
+9. **Delete Event Confirmation (`/admin`)** — `Confirm Deletion` dialog displaying event details with `Keep Event` and `Confirm Delete` actions.
+
+   ![Delete Event Confirmation](./screenshots/18-admin_delete_seats.png)
 
 ---
 
@@ -463,16 +521,24 @@ ChatGPT was used during the assessment for:
 Antigravity was used during the active development workflow for:
 - Scaffolding and implementing backend modules (FastAPI routes, SQLAlchemy models, Alembic migrations, services) and React/TypeScript/Tailwind frontend components.
 - Writing and updating tests following the Red-Green-Refactor workflow (`pytest` backend tests and `vitest` frontend tests).
-- Debugging issues (such as PostgreSQL locking during concurrent event updates and query parameter validation), refactoring code, refining UI responsiveness, and verifying test/build outputs and documentation.
+- Debugging issues (such as PostgreSQL locking during concurrent event updates and query parameter validation), refactoring code, and verifying test/build outputs and documentation.
+
+### Gemini
+Gemini was used for frontend UI design and implementation refinement, including:
+- Crafting the light-theme visual polish across user and admin pages, public landing layout, split-screen authentication (`AuthLayout` and `AuthVisualPanel`), and responsive mobile navigation (`Navbar` drawer).
+- Adding interactive UI details such as the `PasswordField` visibility toggle animation, `PublicHeroCarousel` timing, and layout responsiveness fixes.
+- Supporting related frontend test coverage and Docker/Nginx frontend build adjustments.
 
 ### Reflection
-AI tools significantly accelerated exploration, test authoring, and boilerplate generation, allowing more time to focus on concurrency edge cases, database constraints, and end-to-end verification. Throughout the project, I treated AI as an engineering assistant rather than an autonomous replacement: I reviewed generated code and tests, made the architectural and requirement-driven decisions (such as choosing PostgreSQL with row-level locking and strict schema validation), and verified behavior directly with automated tests and local checks. I remain fully responsible for the final codebase, architecture, and design choices.
+AI tools significantly accelerated exploration, test authoring, UI iteration, and boilerplate generation, allowing more time to focus on concurrency edge cases, database constraints, and end-to-end verification. Throughout the project, I treated AI as an engineering assistant rather than an autonomous replacement: I reviewed generated code and tests, made the architectural and requirement-driven decisions (such as choosing PostgreSQL with row-level locking and strict schema validation), and verified behavior directly with automated tests and manual browser checks. I remain fully responsible for the final codebase, architecture, and design choices.
 
 ---
 
 ## AI Chat History
 
-Complete, unedited AI conversation histories for all sessions used on this assessment will be stored in the root-level [`prompts/`](./prompts) directory before final submission, as required by the assessment guidelines.
+Complete, unedited AI conversation histories for both AI sessions used on this assessment are included in the root-level [`prompts/`](./prompts) directory:
+- [`prompts/01_Review Assessment Requirements.md`](./prompts/01_Review%20Assessment%20Requirements.md)
+- [`prompts/02_starts from step 4 alembic.md`](./prompts/02_starts%20from%20step%204%20alembic.md)
 
 ---
 
@@ -486,7 +552,7 @@ Live deployment is **optional** ("brownie points") in the assessment criteria. T
 
 - **Primary Submission Approach:** Public GitHub repository.
 - **Alternative Approach:** A Git bundle (`git bundle create <your-full-name>.bundle --all`, verified with `git bundle verify <your-full-name>.bundle`) can also be generated if needed.
-- **Pre-Submission Check:** Ensure all final changes (including `screenshots/` and `prompts/`) are committed to the repository before submitting.
+- **Submission Readiness:** All source code, tests, screenshots, prompt histories, and documentation are maintained on `main` and committed cleanly for submission.
 
 ---
 
@@ -503,7 +569,7 @@ Live deployment is **optional** ("brownie points") in the assessment criteria. T
 | Search & Filtering UI | Implemented | Multi-field filtering and validation |
 | Admin UI | Implemented | Role-guarded `/admin` dashboard |
 | TDD (Red-Green-Refactor) | Implemented | Verified across Git commit history |
-| AI Usage Documentation | Documented | Included in `## My AI Usage` above |
+| AI Usage Documentation | Documented | Included in `## My AI Usage` above (`ChatGPT`, `Antigravity`, `Gemini`) |
 | Test Report | Documented | Verified final results: 212 backend + 32 frontend tests passing |
-| Screenshots | To be added | Planned for `screenshots/` prior to final submission |
-| AI Chat History | To be added | Unedited exports to be placed in `prompts/` prior to final submission |
+| Screenshots | Implemented | 19 screenshots captured in `screenshots/` and linked above |
+| AI Chat History | Completed / Included | Two complete unedited session files in `prompts/` |
