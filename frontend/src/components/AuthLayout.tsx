@@ -21,8 +21,8 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
         <AuthVisualPanel />
       </aside>
 
-      {/* Right half: Balanced form workspace */}
-      <div className="flex min-h-screen flex-col justify-between px-4 py-6 sm:px-8 lg:px-12 xl:px-16">
+      {/* Right half: Balanced form workspace directly occupying the second half */}
+      <div className="flex min-h-screen flex-col justify-between bg-white px-5 py-6 sm:px-10 lg:border-l lg:border-[#E6E1D8] lg:px-14 xl:px-20">
         <header className="flex items-center justify-between gap-3">
           <Link
             to="/"
@@ -40,21 +40,19 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
         </header>
 
         <main className="animate-fade-up mx-auto my-auto w-full max-w-md py-8">
-          <div className="rounded-2xl border border-[#E6E1D8] border-t-4 border-t-[#D94E28] bg-white p-6 shadow-xs sm:p-8">
-            <div className="border-b border-[#EFECE6] pb-5">
-              <p className="text-[11px] font-bold tracking-[0.08em] text-[#D94E28] uppercase">
-                Account Access
-              </p>
-              <h1 className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-zinc-900 sm:text-3xl">
-                {title}
-              </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
-                {subtitle}
-              </p>
-            </div>
-
-            <div className="mt-6">{children}</div>
+          <div className="border-b border-[#EFECE6] pb-5">
+            <p className="text-[11px] font-bold tracking-[0.08em] text-[#D94E28] uppercase">
+              Account Access
+            </p>
+            <h1 className="mt-1.5 text-2xl font-bold tracking-[-0.025em] text-zinc-900 sm:text-3xl">
+              {title}
+            </h1>
+            <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
+              {subtitle}
+            </p>
           </div>
+
+          <div className="mt-6">{children}</div>
         </main>
 
         <div aria-hidden="true" className="hidden h-4 lg:block" />
