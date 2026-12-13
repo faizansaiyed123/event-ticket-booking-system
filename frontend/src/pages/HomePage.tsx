@@ -11,6 +11,12 @@ import {
   type EventFilterFormValues,
 } from "../components/EventFilters";
 import { Navbar } from "../components/Navbar";
+import { AlertBanner } from "../components/ui/AlertBanner";
+import {
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+  SURFACE_CARD_CLASS,
+} from "../components/ui/uiClasses";
 import { useAuth } from "../context/AuthContext";
 import type { BookingItem } from "../types/booking";
 import type { EventItem, EventSearchFilters } from "../types/event";
@@ -138,21 +144,24 @@ export function HomePage() {
   const hasActiveSearch = appliedFilters !== null;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#F7F5F0] text-zinc-900">
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[#E6E1D8] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <p className="text-[11px] font-bold tracking-[0.08em] text-[#D94E28] uppercase">
+              Live Box Office
+            </p>
+            <h1 className="mt-1 text-3xl font-bold tracking-[-0.03em] text-zinc-900 sm:text-4xl">
               Upcoming Events
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Browse, filter, and book upcoming events with live seat availability.
+            <p className="mt-1.5 text-sm text-zinc-600 sm:text-base">
+              Browse scheduled shows, compare ticket prices, and reserve available seats.
             </p>
           </div>
           {!isLoading && !errorMessage ? (
-            <p className="text-sm font-medium text-slate-500">
+            <p className="tabular-nums inline-flex shrink-0 items-center self-start rounded-full border border-[#E6E1D8] bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-2xs sm:self-auto sm:text-sm">
               {events.length} {events.length === 1 ? "event" : "events"} available
             </p>
           ) : null}
@@ -169,36 +178,34 @@ export function HomePage() {
         />
 
         {bookingBanner ? (
-          <div
-            role="status"
-            className="mt-6 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 sm:flex-row sm:items-center sm:justify-between"
+          <AlertBanner
+            tone="success"
+            title={`Booking confirmed for ${bookingBanner.event.name}`}
+            className="mt-6"
+            action={
+              <>
+                <Link
+                  to="/bookings"
+                  className="inline-flex min-h-[40px] items-center rounded-xl bg-emerald-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-900 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+                >
+                  View My Bookings
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setBookingBanner(null)}
+                  className="min-h-[40px] rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+                >
+                  Dismiss
+                </button>
+              </>
+            }
           >
-            <div className="min-w-0">
-              <p className="font-semibold break-words">
-                Booking confirmed for {bookingBanner.event.name}
-              </p>
-              <p className="mt-0.5 text-emerald-800">
-                {bookingBanner.tickets}{" "}
-                {bookingBanner.tickets === 1 ? "ticket" : "tickets"} reserved · Total{" "}
-                {formatTicketPrice(bookingBanner.total_price)}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Link
-                to="/bookings"
-                className="inline-flex min-h-[40px] items-center rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 focus:ring-2 focus:ring-emerald-600 focus:outline-none"
-              >
-                View My Bookings
-              </Link>
-              <button
-                type="button"
-                onClick={() => setBookingBanner(null)}
-                className="min-h-[40px] rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-600 focus:outline-none"
-              >
-                Dismiss
-              </button>
-            </div>
-          </div>
+            {bookingBanner.tickets}{" "}
+            {bookingBanner.tickets === 1 ? "ticket" : "tickets"} reserved · Total{" "}
+            <span className="tabular-nums font-semibold">
+              {formatTicketPrice(bookingBanner.total_price)}
+            </span>
+          </AlertBanner>
         ) : null}
 
         {isLoading ? (
@@ -208,54 +215,60 @@ export function HomePage() {
             className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           >
             <span className="sr-only">Loading upcoming events...</span>
-            {[0, 1, 2].map((index) => (
+            {[0, 1, 2, 3].map((index) => (
               <div
                 key={index}
-                className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white p-5"
+                className={`${SURFACE_CARD_CLASS} h-72 animate-pulse p-5`}
               >
-                <div className="h-5 w-24 rounded-full bg-slate-200" />
-                <div className="mt-4 h-6 w-3/4 rounded bg-slate-200" />
-                <div className="mt-4 h-4 w-full rounded bg-slate-100" />
-                <div className="mt-2 h-4 w-2/3 rounded bg-slate-100" />
+                <div className="flex items-center justify-between">
+                  <div className="h-11 w-11 rounded-xl bg-[#EFECE6]" />
+                  <div className="h-5 w-20 rounded-full bg-[#EFECE6]" />
+                </div>
+                <div className="mt-5 h-6 w-3/4 rounded bg-[#EFECE6]" />
+                <div className="mt-4 h-4 w-full rounded bg-[#F5F2EC]" />
+                <div className="mt-2 h-4 w-2/3 rounded bg-[#F5F2EC]" />
+                <div className="mt-10 h-11 w-full rounded-xl bg-[#EFECE6]" />
               </div>
             ))}
           </div>
         ) : errorMessage ? (
-          <div
-            role="alert"
-            className="mt-8 rounded-2xl border border-rose-200 bg-white p-6 shadow-sm"
-          >
-            <h2 className="text-base font-semibold text-rose-800">
-              {hasActiveSearch
+          <AlertBanner
+            tone="error"
+            title={
+              hasActiveSearch
                 ? "Could not search upcoming events"
-                : "Could not load upcoming events"}
-            </h2>
-            <p className="mt-1 text-sm break-words text-rose-700">{errorMessage}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={handleRetry}
-                className="min-h-[42px] rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-              >
-                Try again
-              </button>
-              {hasActiveSearch ? (
+                : "Could not load upcoming events"
+            }
+            className="mt-8 p-5"
+            action={
+              <>
                 <button
                   type="button"
-                  onClick={handleResetFilters}
-                  className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  onClick={handleRetry}
+                  className={PRIMARY_BUTTON_CLASS}
                 >
-                  Clear Filters
+                  Try again
                 </button>
-              ) : null}
-            </div>
-          </div>
+                {hasActiveSearch ? (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className={SECONDARY_BUTTON_CLASS}
+                  >
+                    Clear Filters
+                  </button>
+                ) : null}
+              </>
+            }
+          >
+            {errorMessage}
+          </AlertBanner>
         ) : events.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-900">
+          <div className={`${SURFACE_CARD_CLASS} mt-8 p-10 text-center`}>
+            <h2 className="text-lg font-bold tracking-[-0.015em] text-zinc-900">
               {hasActiveSearch ? "No matching events" : "No upcoming events"}
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mx-auto mt-2 max-w-md text-sm text-zinc-600">
               {hasActiveSearch
                 ? "No upcoming events matched your current search filters. Try adjusting or clearing them."
                 : "There are no scheduled upcoming events right now. Please check back later."}
@@ -264,7 +277,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="mt-5 min-h-[42px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                className={`${SECONDARY_BUTTON_CLASS} mt-5`}
               >
                 Clear Filters
               </button>

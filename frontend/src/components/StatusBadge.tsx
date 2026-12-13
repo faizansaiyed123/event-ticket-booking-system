@@ -1,11 +1,11 @@
 type BadgeTone = "success" | "warning" | "danger" | "neutral" | "info";
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  success: "bg-emerald-50 text-emerald-800 ring-emerald-600/25",
-  warning: "bg-amber-50 text-amber-800 ring-amber-600/25",
-  danger: "bg-rose-50 text-rose-800 ring-rose-600/25",
-  neutral: "bg-slate-100 text-slate-700 ring-slate-500/20",
-  info: "bg-indigo-50 text-indigo-800 ring-indigo-600/20",
+  success: "bg-emerald-50 text-emerald-800 ring-emerald-700/20",
+  warning: "bg-amber-50 text-amber-800 ring-amber-700/20",
+  danger: "bg-rose-50 text-rose-800 ring-rose-700/20",
+  neutral: "bg-[#F4F1EA] text-zinc-700 ring-zinc-600/20",
+  info: "bg-[#FDF1ED] text-[#9E3214] ring-[#D94E28]/25",
 };
 
 interface StatusBadgeProps {

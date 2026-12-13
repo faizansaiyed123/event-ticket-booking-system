@@ -49,6 +49,26 @@ export function formatEventDateTime(isoString: string): string {
   }).format(date);
 }
 
+export interface EventCalendarStamp {
+  month: string;
+  day: string;
+  time: string;
+}
+
+export function getEventCalendarStamp(isoString: string): EventCalendarStamp | null {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  return {
+    month: new Intl.DateTimeFormat("en-US", { month: "short" })
+      .format(date)
+      .toUpperCase(),
+    day: new Intl.DateTimeFormat("en-US", { day: "2-digit" }).format(date),
+    time: new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(date),
+  };
+}
+
 export function formatTicketPrice(price: string | number): string {
   const numeric = typeof price === "number" ? price : Number(price);
   if (!Number.isFinite(numeric)) {

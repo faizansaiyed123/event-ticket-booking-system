@@ -2,6 +2,13 @@ import { useId, useState, type FormEvent } from "react";
 
 import type { EventSearchFilters } from "../types/event";
 import { isValidPriceInput, parseLocalDateTimeToIso } from "../utils/format";
+import { AlertBanner } from "./ui/AlertBanner";
+import {
+  INPUT_FIELD_CLASS,
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+  SURFACE_CARD_CLASS,
+} from "./ui/uiClasses";
 
 export interface EventFilterFormValues {
   name: string;
@@ -152,25 +159,34 @@ export function EventFilters({
   return (
     <section
       aria-label="Search and filter upcoming events"
-      className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+      className={`${SURFACE_CARD_CLASS} mt-6 p-4 sm:p-6`}
     >
       <form onSubmit={handleSubmit} noValidate>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-slate-900">
-            Search & Filter Events
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-3.5">
+          <div>
+            <h2 className="text-sm font-bold tracking-[-0.01em] text-zinc-900">
+              Search & Filter Events
+            </h2>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Narrow upcoming shows by name, venue, category, price, or schedule window.
+            </p>
+          </div>
           {hasActiveSearch ? (
-            <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF1ED] px-3 py-1 text-xs font-semibold text-[#9E3214] ring-1 ring-inset ring-[#D94E28]/25">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[#D94E28]"
+              />
               Filters active
             </span>
           ) : null}
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="min-w-0">
             <label
               htmlFor="filter-name"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold tracking-wide text-zinc-700"
             >
               Event name
             </label>
@@ -181,14 +197,14 @@ export function EventFilters({
               placeholder="e.g. Jazz, Summit"
               value={values.name}
               onChange={(e) => updateField("name", e.target.value)}
-              className="mt-1 block min-h-[42px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              className={INPUT_FIELD_CLASS}
             />
           </div>
 
           <div className="min-w-0">
             <label
               htmlFor="filter-venue"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold tracking-wide text-zinc-700"
             >
               Venue
             </label>
@@ -199,14 +215,14 @@ export function EventFilters({
               placeholder="e.g. Blue Note Hall"
               value={values.venue}
               onChange={(e) => updateField("venue", e.target.value)}
-              className="mt-1 block min-h-[42px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              className={INPUT_FIELD_CLASS}
             />
           </div>
 
           <div className="min-w-0">
             <label
               htmlFor="filter-category"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold tracking-wide text-zinc-700"
             >
               Category
             </label>
@@ -218,7 +234,7 @@ export function EventFilters({
               placeholder="e.g. music, technology"
               value={values.category}
               onChange={(e) => updateField("category", e.target.value)}
-              className="mt-1 block min-h-[42px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              className={INPUT_FIELD_CLASS}
             />
             <datalist id={categoryListId}>
               {categories.map((category) => (
@@ -227,11 +243,11 @@ export function EventFilters({
             </datalist>
           </div>
 
-          <div className="grid min-w-0 grid-cols-2 gap-2">
+          <div className="grid min-w-0 grid-cols-2 gap-2.5">
             <div className="min-w-0">
               <label
                 htmlFor="filter-min-price"
-                className="block text-xs font-medium text-slate-700"
+                className="block text-xs font-semibold tracking-wide text-zinc-700"
               >
                 Min price ($)
               </label>
@@ -242,14 +258,14 @@ export function EventFilters({
                 placeholder="0.00"
                 value={values.minPrice}
                 onChange={(e) => updateField("minPrice", e.target.value)}
-                className="mt-1 block min-h-[42px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                className={`${INPUT_FIELD_CLASS} tabular-nums`}
               />
             </div>
 
             <div className="min-w-0">
               <label
                 htmlFor="filter-max-price"
-                className="block text-xs font-medium text-slate-700"
+                className="block text-xs font-semibold tracking-wide text-zinc-700"
               >
                 Max price ($)
               </label>
@@ -260,7 +276,7 @@ export function EventFilters({
                 placeholder="250.00"
                 value={values.maxPrice}
                 onChange={(e) => updateField("maxPrice", e.target.value)}
-                className="mt-1 block min-h-[42px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+                className={`${INPUT_FIELD_CLASS} tabular-nums`}
               />
             </div>
           </div>
@@ -268,7 +284,7 @@ export function EventFilters({
           <div className="min-w-0 sm:col-span-1 lg:col-span-2">
             <label
               htmlFor="filter-start-from"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold tracking-wide text-zinc-700"
             >
               From date & time
             </label>
@@ -277,14 +293,14 @@ export function EventFilters({
               type="datetime-local"
               value={values.startFrom}
               onChange={(e) => updateField("startFrom", e.target.value)}
-              className="mt-1 block min-h-[42px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              className={INPUT_FIELD_CLASS}
             />
           </div>
 
           <div className="min-w-0 sm:col-span-1 lg:col-span-2">
             <label
               htmlFor="filter-start-to"
-              className="block text-xs font-medium text-slate-700"
+              className="block text-xs font-semibold tracking-wide text-zinc-700"
             >
               To date & time
             </label>
@@ -293,33 +309,30 @@ export function EventFilters({
               type="datetime-local"
               value={values.startTo}
               onChange={(e) => updateField("startTo", e.target.value)}
-              className="mt-1 block min-h-[42px] w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              className={INPUT_FIELD_CLASS}
             />
           </div>
         </div>
 
         {validationError ? (
-          <div
-            role="alert"
-            className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-          >
+          <AlertBanner tone="error" className="mt-4">
             {validationError}
-          </div>
+          </AlertBanner>
         ) : null}
 
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+        <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-[#EFECE6] pt-4 sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
             onClick={handleReset}
             disabled={isSearching || (!hasAnyInput && !hasActiveSearch && !validationError)}
-            className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className={SECONDARY_BUTTON_CLASS}
           >
             Clear Filters
           </button>
           <button
             type="submit"
             disabled={isSearching}
-            className="min-h-[42px] rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className={PRIMARY_BUTTON_CLASS}
           >
             {isSearching ? "Searching..." : "Search Events"}
           </button>

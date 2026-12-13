@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { ApiError } from "../api/client";
 import { AuthLayout } from "../components/AuthLayout";
+import { AlertBanner } from "../components/ui/AlertBanner";
+import { INPUT_FIELD_CLASS, PRIMARY_BUTTON_CLASS } from "../components/ui/uiClasses";
 import { useAuth } from "../context/AuthContext";
 import { validateEmail } from "../utils/format";
 
@@ -66,25 +68,13 @@ export function LoginPage() {
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {infoMessage && !errorMessage ? (
-          <div
-            role="status"
-            className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800"
-          >
-            {infoMessage}
-          </div>
+          <AlertBanner tone="success">{infoMessage}</AlertBanner>
         ) : null}
 
-        {errorMessage ? (
-          <div
-            role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
-          >
-            {errorMessage}
-          </div>
-        ) : null}
+        {errorMessage ? <AlertBanner tone="error">{errorMessage}</AlertBanner> : null}
 
         <div>
-          <label htmlFor="login-email" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="login-email" className="block text-sm font-semibold text-zinc-800">
             Email address
           </label>
           <input
@@ -96,12 +86,12 @@ export function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+            className={INPUT_FIELD_CLASS}
           />
         </div>
 
         <div>
-          <label htmlFor="login-password" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="login-password" className="block text-sm font-semibold text-zinc-800">
             Password
           </label>
           <input
@@ -113,22 +103,25 @@ export function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter your password"
-            className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+            className={INPUT_FIELD_CLASS}
           />
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+          className={`${PRIMARY_BUTTON_CLASS} w-full`}
         >
           {isSubmitting ? "Signing in..." : "Sign in"}
         </button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-slate-600">
+      <p className="mt-6 border-t border-[#EFECE6] pt-5 text-center text-sm text-zinc-600">
         Need an account?{" "}
-        <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-700">
+        <Link
+          to="/register"
+          className="font-semibold text-[#D94E28] underline-offset-4 hover:text-[#BF3E1B] hover:underline focus:ring-2 focus:ring-[#D94E28] focus:outline-none"
+        >
           Create one
         </Link>
       </p>

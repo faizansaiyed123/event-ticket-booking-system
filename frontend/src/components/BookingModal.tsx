@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
 import { bookEventTickets, generateIdempotencyKey } from "../api/bookings";
@@ -12,6 +12,13 @@ import {
   hasEventStarted,
   validateTicketQuantity,
 } from "../utils/format";
+import { AlertBanner } from "./ui/AlertBanner";
+import { ModalShell } from "./ui/ModalShell";
+import {
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+  SUBTLE_ACCENT_BUTTON_CLASS,
+} from "./ui/uiClasses";
 
 interface BookingModalProps {
   event: EventItem;
@@ -42,16 +49,6 @@ export function BookingModal({
 
   const isSubmittingRef = useRef(false);
   const idempotencyRef = useRef<{ payloadKey: string; key: string } | null>(null);
-
-  useEffect(() => {
-    function handleKeyDown(keyEvent: KeyboardEvent) {
-      if (keyEvent.key === "Escape" && !isSubmittingRef.current) {
-        onClose();
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
 
   const started = hasEventStarted(event.start_time);
   const parsedValidation = validateTicketQuantity(ticketInput, event.seats_available);
@@ -115,7 +112,6 @@ export function BookingModal({
           return;
         }
         if (error.status === 0) {
-          // Keep the same idempotency key so a safe retry cannot double-book.
           setApiError(error.message);
           setIsNetworkRetryable(true);
           return;
@@ -148,211 +144,165 @@ export function BookingModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
-      onClick={(clickEvent) => {
-        if (clickEvent.target === clickEvent.currentTarget && !isSubmitting) {
-          onClose();
-        }
-      }}
+    <ModalShell
+      titleId={titleId}
+      eyebrow={confirmedBooking ? "Booking Confirmed" : "Reserve Tickets"}
+      title={event.name}
+      subtitle={`${event.event_code} · ${event.venue}`}
+      closeLabel="Close booking dialog"
+      isBusy={isSubmitting}
+      onClose={onClose}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl sm:p-6"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold tracking-wide text-indigo-600 uppercase">
-              {confirmedBooking ? "Booking Confirmed" : "Reserve Tickets"}
-            </p>
-            <h2
-              id={titleId}
-              className="mt-1 text-xl font-bold break-words text-slate-900"
-            >
-              {event.name}
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {event.event_code} · <span className="break-words">{event.venue}</span>
-            </p>
+      {confirmedBooking ? (
+        <div className="space-y-4">
+          <AlertBanner tone="success" title="Your booking is confirmed.">
+            Reserved {confirmedBooking.tickets}{" "}
+            {confirmedBooking.tickets === 1 ? "ticket" : "tickets"} for{" "}
+            <span className="tabular-nums font-semibold">
+              {formatTicketPrice(confirmedBooking.total_price)}
+            </span>
+            .
+          </AlertBanner>
+
+          <dl className="space-y-2.5 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-4 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <dt className="shrink-0 text-zinc-500">Booking ID</dt>
+              <dd className="min-w-0 font-mono text-xs break-all text-zinc-800">
+                {confirmedBooking.id}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-zinc-500">Status</dt>
+              <dd className="font-semibold text-emerald-800 capitalize">
+                {confirmedBooking.status}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-dashed border-[#DFD8CC] pt-2.5">
+              <dt className="font-medium text-zinc-600">Total Paid</dt>
+              <dd className="tabular-nums text-base font-bold text-zinc-900">
+                {formatTicketPrice(confirmedBooking.total_price)}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:justify-end">
+            <Link to="/bookings" className={SUBTLE_ACCENT_BUTTON_CLASS}>
+              View My Bookings
+            </Link>
+            <button type="button" onClick={onClose} className={PRIMARY_BUTTON_CLASS}>
+              Done
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            aria-label="Close booking dialog"
-            className="min-h-[40px] min-w-[40px] shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Close
-          </button>
         </div>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <dl className="space-y-2.5 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] p-4 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-zinc-500">Date & Time</dt>
+              <dd className="tabular-nums text-right font-medium text-zinc-900">
+                {formatEventDateTime(event.start_time)}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-zinc-500">Ticket Price</dt>
+              <dd className="tabular-nums font-semibold text-zinc-900">
+                {formatTicketPrice(event.ticket_price)}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-zinc-500">Seats Available</dt>
+              <dd className="tabular-nums font-semibold text-zinc-900">
+                {event.seats_available} / {event.total_seats}
+              </dd>
+            </div>
+          </dl>
 
-        {confirmedBooking ? (
-          <div className="mt-5 space-y-4">
-            <div
-              role="status"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
+          <div>
+            <label
+              htmlFor={inputId}
+              className="block text-sm font-semibold text-zinc-800"
             >
-              <p className="font-semibold">Your booking is confirmed.</p>
-              <p className="mt-1">
-                Reserved {confirmedBooking.tickets}{" "}
-                {confirmedBooking.tickets === 1 ? "ticket" : "tickets"} for{" "}
-                {formatTicketPrice(confirmedBooking.total_price)}.
-              </p>
-            </div>
-
-            <dl className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Booking ID</dt>
-                <dd className="min-w-0 font-mono text-xs break-all text-slate-800">
-                  {confirmedBooking.id}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Status</dt>
-                <dd className="font-semibold text-emerald-700 capitalize">
-                  {confirmedBooking.status}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Total Paid</dt>
-                <dd className="font-bold text-slate-900">
-                  {formatTicketPrice(confirmedBooking.total_price)}
-                </dd>
-              </div>
-            </dl>
-
-            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-              <Link
-                to="/bookings"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-              >
-                View My Bookings
-              </Link>
+              Number of tickets
+            </label>
+            <div className="mt-2 flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={onClose}
-                className="min-h-[44px] rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
-            <dl className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Date & Time</dt>
-                <dd className="text-right font-medium text-slate-800">
-                  {formatEventDateTime(event.start_time)}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Ticket Price</dt>
-                <dd className="font-semibold text-slate-900">
-                  {formatTicketPrice(event.ticket_price)}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <dt className="text-slate-500">Seats Available</dt>
-                <dd className="font-semibold text-slate-900">
-                  {event.seats_available} / {event.total_seats}
-                </dd>
-              </div>
-            </dl>
-
-            <div>
-              <label
-                htmlFor={inputId}
-                className="block text-sm font-medium text-slate-700"
-              >
-                Number of tickets
-              </label>
-              <div className="mt-1.5 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleStepChange(-1)}
-                  disabled={isSubmitting || started || event.seats_available <= 0}
-                  aria-label="Decrease ticket quantity"
-                  className="min-h-[44px] min-w-[44px] rounded-lg border border-slate-300 bg-white text-base font-bold text-slate-700 transition hover:bg-slate-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  -
-                </button>
-                <input
-                  id={inputId}
-                  type="text"
-                  inputMode="numeric"
-                  value={ticketInput}
-                  onChange={(e) => updateTicketInput(e.target.value)}
-                  disabled={isSubmitting || started || event.seats_available <= 0}
-                  aria-describedby={validationError ? `${inputId}-error` : undefined}
-                  className="block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 py-2 text-center text-base font-semibold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none disabled:bg-slate-100"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleStepChange(1)}
-                  disabled={isSubmitting || started || event.seats_available <= 0}
-                  aria-label="Increase ticket quantity"
-                  className="min-h-[44px] min-w-[44px] rounded-lg border border-slate-300 bg-white text-base font-bold text-slate-700 transition hover:bg-slate-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  +
-                </button>
-              </div>
-              {validationError ? (
-                <p
-                  id={`${inputId}-error`}
-                  role="alert"
-                  className="mt-2 text-sm text-rose-700"
-                >
-                  {validationError}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-3">
-              <span className="text-sm font-medium text-slate-700">
-                Expected Total
-              </span>
-              <span className="text-lg font-bold text-indigo-900">
-                {expectedTotal}
-              </span>
-            </div>
-
-            {apiError ? (
-              <div
-                role="alert"
-                className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm break-words text-rose-800"
-              >
-                <p className="font-semibold">Booking could not be completed</p>
-                <p className="mt-1">{apiError}</p>
-              </div>
-            ) : null}
-
-            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isSubmitting}
-                className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
+                onClick={() => handleStepChange(-1)}
                 disabled={isSubmitting || started || event.seats_available <= 0}
-                className="min-h-[44px] rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                aria-label="Decrease ticket quantity"
+                className="min-h-[44px] min-w-[44px] rounded-xl border border-[#D8D2C7] bg-[#FAF8F5] text-base font-bold text-zinc-800 transition hover:border-[#BEB5A6] hover:bg-[#F3EFE8] focus:ring-2 focus:ring-[#D94E28] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isSubmitting
-                  ? "Confirming booking..."
-                  : isNetworkRetryable
-                    ? "Retry Booking"
-                    : "Confirm Booking"}
+                -
+              </button>
+              <input
+                id={inputId}
+                type="text"
+                inputMode="numeric"
+                value={ticketInput}
+                onChange={(e) => updateTicketInput(e.target.value)}
+                disabled={isSubmitting || started || event.seats_available <= 0}
+                aria-describedby={validationError ? `${inputId}-error` : undefined}
+                className="tabular-nums block min-h-[44px] w-full rounded-xl border border-[#D8D2C7] bg-white px-3 py-2 text-center text-base font-bold text-zinc-900 focus:border-[#D94E28] focus:ring-2 focus:ring-[#D94E28]/20 focus:outline-none disabled:bg-zinc-100"
+              />
+              <button
+                type="button"
+                onClick={() => handleStepChange(1)}
+                disabled={isSubmitting || started || event.seats_available <= 0}
+                aria-label="Increase ticket quantity"
+                className="min-h-[44px] min-w-[44px] rounded-xl border border-[#D8D2C7] bg-[#FAF8F5] text-base font-bold text-zinc-800 transition hover:border-[#BEB5A6] hover:bg-[#F3EFE8] focus:ring-2 focus:ring-[#D94E28] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                +
               </button>
             </div>
-          </form>
-        )}
-      </div>
-    </div>
+            {validationError ? (
+              <p
+                id={`${inputId}-error`}
+                role="alert"
+                className="mt-2 text-sm font-medium text-rose-700"
+              >
+                {validationError}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl border border-[#F3C8BA] bg-[#FDF1ED] px-4 py-3.5">
+            <span className="text-sm font-semibold text-zinc-800">
+              Expected Total
+            </span>
+            <span className="tabular-nums text-xl font-bold tracking-[-0.02em] text-[#9E3214]">
+              {expectedTotal}
+            </span>
+          </div>
+
+          {apiError ? (
+            <AlertBanner tone="error" title="Booking could not be completed">
+              {apiError}
+            </AlertBanner>
+          ) : null}
+
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSubmitting}
+              className={SECONDARY_BUTTON_CLASS}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting || started || event.seats_available <= 0}
+              className={PRIMARY_BUTTON_CLASS}
+            >
+              {isSubmitting
+                ? "Confirming booking..."
+                : isNetworkRetryable
+                  ? "Retry Booking"
+                  : "Confirm Booking"}
+            </button>
+          </div>
+        </form>
+      )}
+    </ModalShell>
   );
 }

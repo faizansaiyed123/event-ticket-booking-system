@@ -7,12 +7,21 @@ import { DeleteEventDialog } from "../components/admin/DeleteEventDialog";
 import { EventFormModal } from "../components/admin/EventFormModal";
 import { Navbar } from "../components/Navbar";
 import { StatusBadge } from "../components/StatusBadge";
+import { AlertBanner } from "../components/ui/AlertBanner";
+import {
+  DANGER_OUTLINE_BUTTON_CLASS,
+  PRIMARY_BUTTON_CLASS,
+  SECONDARY_BUTTON_CLASS,
+  SUBTLE_ACCENT_BUTTON_CLASS,
+  SURFACE_CARD_CLASS,
+} from "../components/ui/uiClasses";
 import { useAuth } from "../context/AuthContext";
 import type { EventItem } from "../types/event";
 import {
   formatEventDateTime,
   formatTicketPrice,
   getEventAvailability,
+  getEventCalendarStamp,
 } from "../utils/format";
 
 const BADGE_TONE_MAP = {
@@ -145,26 +154,26 @@ export function AdminDashboardPage() {
   }, [events]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#F7F5F0] text-zinc-900">
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-[#E6E1D8] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-indigo-600 uppercase">
+            <p className="text-[11px] font-bold tracking-[0.08em] text-[#D94E28] uppercase">
               Administration
             </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="mt-1 text-3xl font-bold tracking-[-0.03em] text-zinc-900 sm:text-4xl">
               Admin Event Management
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Create upcoming events, edit details, expand seat capacity, or remove events.
+            <p className="mt-1.5 text-sm text-zinc-600 sm:text-base">
+              Create upcoming events, update schedules and pricing, expand capacity, or remove shows.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setIsCreateOpen(true)}
-            className="min-h-[44px] shrink-0 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 focus:outline-none"
+            className={`${PRIMARY_BUTTON_CLASS} shrink-0 self-start sm:self-auto`}
           >
             Create Event
           </button>
@@ -174,40 +183,56 @@ export function AdminDashboardPage() {
           aria-label="Event inventory summary"
           className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
         >
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <p className="text-xs font-medium text-slate-500">Upcoming Events</p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">{stats.totalEvents}</p>
+          <div className={`${SURFACE_CARD_CLASS} p-4`}>
+            <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+              Upcoming Events
+            </p>
+            <p className="tabular-nums mt-1.5 text-2xl font-bold tracking-[-0.02em] text-zinc-900">
+              {stats.totalEvents}
+            </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <p className="text-xs font-medium text-slate-500">Available Seats</p>
-            <p className="mt-1 text-2xl font-bold text-emerald-700">
+          <div className={`${SURFACE_CARD_CLASS} p-4`}>
+            <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+              Available Seats
+            </p>
+            <p className="tabular-nums mt-1.5 text-2xl font-bold tracking-[-0.02em] text-emerald-800">
               {stats.availableSeats}
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <p className="text-xs font-medium text-slate-500">Total Capacity</p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">{stats.totalSeats}</p>
+          <div className={`${SURFACE_CARD_CLASS} p-4`}>
+            <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+              Total Capacity
+            </p>
+            <p className="tabular-nums mt-1.5 text-2xl font-bold tracking-[-0.02em] text-zinc-900">
+              {stats.totalSeats}
+            </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <p className="text-xs font-medium text-slate-500">Sold Out</p>
-            <p className="mt-1 text-2xl font-bold text-rose-700">{stats.soldOutCount}</p>
+          <div className={`${SURFACE_CARD_CLASS} p-4`}>
+            <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+              Sold Out
+            </p>
+            <p className="tabular-nums mt-1.5 text-2xl font-bold tracking-[-0.02em] text-rose-700">
+              {stats.soldOutCount}
+            </p>
           </div>
         </section>
 
         {statusBanner ? (
-          <div
-            role="status"
-            className="mt-6 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 sm:flex-row sm:items-center sm:justify-between"
+          <AlertBanner
+            tone="success"
+            className="mt-6"
+            action={
+              <button
+                type="button"
+                onClick={() => setStatusBanner(null)}
+                className="min-h-[40px] rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-700 focus:outline-none"
+              >
+                Dismiss
+              </button>
+            }
           >
-            <p className="min-w-0 font-medium break-words">{statusBanner}</p>
-            <button
-              type="button"
-              onClick={() => setStatusBanner(null)}
-              className="min-h-[40px] shrink-0 self-start rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-600 focus:outline-none sm:self-auto"
-            >
-              Dismiss
-            </button>
-          </div>
+            {statusBanner}
+          </AlertBanner>
         ) : null}
 
         {isLoading ? (
@@ -220,42 +245,42 @@ export function AdminDashboardPage() {
             {[0, 1, 2].map((index) => (
               <div
                 key={index}
-                className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white p-5"
+                className={`${SURFACE_CARD_CLASS} h-32 animate-pulse p-5`}
               >
-                <div className="h-5 w-40 rounded bg-slate-200" />
-                <div className="mt-3 h-4 w-2/3 rounded bg-slate-100" />
+                <div className="h-5 w-44 rounded bg-[#EFECE6]" />
+                <div className="mt-3 h-4 w-2/3 rounded bg-[#F5F2EC]" />
               </div>
             ))}
           </div>
         ) : errorMessage ? (
-          <div
-            role="alert"
-            className="mt-8 rounded-2xl border border-rose-200 bg-white p-6 shadow-sm"
+          <AlertBanner
+            tone="error"
+            title="Could not load admin events"
+            className="mt-8 p-5"
+            action={
+              <button
+                type="button"
+                onClick={handleRetry}
+                className={PRIMARY_BUTTON_CLASS}
+              >
+                Try again
+              </button>
+            }
           >
-            <h2 className="text-base font-semibold text-rose-800">
-              Could not load admin events
-            </h2>
-            <p className="mt-1 text-sm break-words text-rose-700">{errorMessage}</p>
-            <button
-              type="button"
-              onClick={handleRetry}
-              className="mt-4 min-h-[42px] rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-            >
-              Try again
-            </button>
-          </div>
+            {errorMessage}
+          </AlertBanner>
         ) : events.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-900">
+          <div className={`${SURFACE_CARD_CLASS} mt-8 p-10 text-center`}>
+            <h2 className="text-lg font-bold tracking-[-0.015em] text-zinc-900">
               No upcoming events found
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Create your first event to start selling tickets.
+            <p className="mx-auto mt-2 max-w-md text-sm text-zinc-600">
+              Create your first event to publish tickets for attendees.
             </p>
             <button
               type="button"
               onClick={() => setIsCreateOpen(true)}
-              className="mt-5 min-h-[44px] rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              className={`${PRIMARY_BUTTON_CLASS} mt-5`}
             >
               Create Event
             </button>
@@ -264,70 +289,90 @@ export function AdminDashboardPage() {
           <section aria-label="Managed upcoming events" className="mt-8 space-y-4">
             {events.map((event) => {
               const availability = getEventAvailability(event);
+              const calendarStamp = getEventCalendarStamp(event.start_time);
+
               return (
                 <article
                   key={event.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300"
+                  className={`${SURFACE_CARD_CLASS} p-5 transition hover:border-[#CFC6B8]`}
                 >
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-700">
-                          {event.event_code}
-                        </span>
-                        <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700 capitalize">
-                          {event.category}
-                        </span>
-                        <StatusBadge
-                          tone={BADGE_TONE_MAP[availability.tone]}
-                          label={availability.label}
-                        />
+                  <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                      {calendarStamp ? (
+                        <div
+                          aria-hidden="true"
+                          className="hidden h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] text-center sm:flex"
+                        >
+                          <span className="text-[10px] font-bold tracking-wider text-[#D94E28]">
+                            {calendarStamp.month}
+                          </span>
+                          <span className="tabular-nums text-base leading-tight font-bold text-zinc-900">
+                            {calendarStamp.day}
+                          </span>
+                        </div>
+                      ) : null}
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center rounded-md border border-[#E6E1D8] bg-[#FAF8F5] px-2 py-0.5 font-mono text-xs font-semibold text-zinc-800">
+                            {event.event_code}
+                          </span>
+                          <span className="inline-flex items-center rounded-md bg-[#F4F1EA] px-2 py-0.5 text-xs font-semibold text-zinc-700 capitalize">
+                            {event.category}
+                          </span>
+                          <StatusBadge
+                            tone={BADGE_TONE_MAP[availability.tone]}
+                            label={availability.label}
+                          />
+                        </div>
+
+                        <h2 className="mt-2.5 text-lg font-bold tracking-[-0.015em] break-words text-zinc-900">
+                          {event.name}
+                        </h2>
+
+                        <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2.5 text-sm text-zinc-600 sm:grid-cols-2 xl:grid-cols-4">
+                          <div className="min-w-0">
+                            <dt className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+                              Venue
+                            </dt>
+                            <dd className="mt-0.5 font-medium break-words text-zinc-900">
+                              {event.venue}
+                            </dd>
+                          </div>
+                          <div className="min-w-0">
+                            <dt className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+                              Date & Time
+                            </dt>
+                            <dd className="tabular-nums mt-0.5 font-medium text-zinc-900">
+                              {formatEventDateTime(event.start_time)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+                              Ticket Price
+                            </dt>
+                            <dd className="tabular-nums mt-0.5 font-bold text-zinc-900">
+                              {formatTicketPrice(event.ticket_price)}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+                              Available / Total Seats
+                            </dt>
+                            <dd className="tabular-nums mt-0.5 font-bold text-zinc-900">
+                              {event.seats_available} / {event.total_seats}
+                            </dd>
+                          </div>
+                        </dl>
                       </div>
-
-                      <h2 className="mt-2.5 text-lg font-bold break-words text-slate-900">
-                        {event.name}
-                      </h2>
-
-                      <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 text-sm text-slate-600 sm:grid-cols-2 xl:grid-cols-4">
-                        <div className="min-w-0">
-                          <dt className="text-xs font-medium text-slate-500">Venue</dt>
-                          <dd className="mt-0.5 break-words font-medium text-slate-800">
-                            {event.venue}
-                          </dd>
-                        </div>
-                        <div className="min-w-0">
-                          <dt className="text-xs font-medium text-slate-500">
-                            Date & Time
-                          </dt>
-                          <dd className="mt-0.5 font-medium text-slate-800">
-                            {formatEventDateTime(event.start_time)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs font-medium text-slate-500">
-                            Ticket Price
-                          </dt>
-                          <dd className="mt-0.5 font-semibold text-slate-900">
-                            {formatTicketPrice(event.ticket_price)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs font-medium text-slate-500">
-                            Available / Total Seats
-                          </dt>
-                          <dd className="mt-0.5 font-semibold text-slate-900">
-                            {event.seats_available} / {event.total_seats}
-                          </dd>
-                        </div>
-                      </dl>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 lg:shrink-0 lg:border-t-0 lg:pt-0">
+                    <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-[#DFD8CC] pt-4 lg:shrink-0 lg:border-t-0 lg:pt-0">
                       <button
                         type="button"
                         onClick={() => setEventToEdit(event)}
                         aria-label={`Edit ${event.name}`}
-                        className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none sm:flex-none"
+                        className={`${SECONDARY_BUTTON_CLASS} flex-1 sm:flex-none`}
                       >
                         Edit
                       </button>
@@ -335,7 +380,7 @@ export function AdminDashboardPage() {
                         type="button"
                         onClick={() => setEventToAddSeats(event)}
                         aria-label={`Add seats to ${event.name}`}
-                        className="min-h-[44px] flex-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-500 focus:outline-none sm:flex-none"
+                        className={`${SUBTLE_ACCENT_BUTTON_CLASS} flex-1 sm:flex-none`}
                       >
                         Add Seats
                       </button>
@@ -343,7 +388,7 @@ export function AdminDashboardPage() {
                         type="button"
                         onClick={() => setEventToDelete(event)}
                         aria-label={`Delete ${event.name}`}
-                        className="min-h-[44px] flex-1 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 focus:ring-2 focus:ring-rose-500 focus:outline-none sm:flex-none"
+                        className={`${DANGER_OUTLINE_BUTTON_CLASS} flex-1 sm:flex-none`}
                       >
                         Delete
                       </button>
