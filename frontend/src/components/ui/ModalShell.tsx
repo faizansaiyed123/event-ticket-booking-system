@@ -40,7 +40,7 @@ export function ModalShell({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="animate-backdrop-fade fixed inset-0 z-50 flex items-end justify-center bg-zinc-950/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={(clickEvent) => {
         if (clickEvent.target === clickEvent.currentTarget && !isBusy) {
           onClose();
@@ -51,9 +51,9 @@ export function ModalShell({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`max-h-[92vh] w-full ${maxWidthClass} overflow-y-auto rounded-t-2xl border border-[#E6E1D8] bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6`}
+        className={`animate-modal-enter max-h-[90dvh] w-full ${maxWidthClass} overflow-x-hidden overflow-y-auto rounded-t-2xl border border-[#E6E1D8] bg-white p-4 shadow-lg sm:rounded-2xl sm:p-6`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#EFECE6] pb-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#EFECE6] pb-4">
           <div className="min-w-0">
             <p
               className={`text-[11px] font-bold tracking-[0.08em] uppercase ${eyebrowClass}`}
@@ -62,7 +62,7 @@ export function ModalShell({
             </p>
             <h2
               id={titleId}
-              className="mt-1 text-xl font-bold tracking-[-0.02em] break-words text-zinc-900"
+              className="mt-1 text-lg font-bold tracking-[-0.02em] break-words text-zinc-900 sm:text-xl"
             >
               {title}
             </h2>
@@ -77,13 +77,13 @@ export function ModalShell({
             onClick={onClose}
             disabled={isBusy}
             aria-label={closeLabel}
-            className="min-h-[40px] shrink-0 rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-[#D4cdc0] hover:bg-[#F3EFE8] focus:ring-2 focus:ring-[#D94E28] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-[40px] shrink-0 cursor-pointer rounded-xl border border-[#E6E1D8] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-[#D4CDC0] hover:bg-[#F3EFE8] active:scale-[0.98] focus:ring-2 focus:ring-[#D94E28] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             Close
           </button>
         </div>
 
-        <div className="mt-5">{children}</div>
+        <div className="mt-5 min-w-0">{children}</div>
       </div>
     </div>
   );

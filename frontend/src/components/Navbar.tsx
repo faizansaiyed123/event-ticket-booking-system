@@ -47,7 +47,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={handleLogout}
-            className="min-h-[40px] shrink-0 rounded-xl border border-[#D8D2C7] bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 transition hover:border-[#BEB5A6] hover:bg-[#FAF8F5] focus:ring-2 focus:ring-[#D94E28] focus:outline-none"
+            className="min-h-[40px] shrink-0 cursor-pointer rounded-xl border border-[#D8D2C7] bg-white px-3.5 py-1.5 text-sm font-semibold text-zinc-800 transition duration-150 hover:border-[#BEB5A6] hover:bg-[#FAF8F5] active:scale-[0.98] focus:ring-2 focus:ring-[#D94E28] focus:outline-none"
           >
             Log out
           </button>

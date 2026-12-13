@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { AuthLayout } from "../components/AuthLayout";
 import { AlertBanner } from "../components/ui/AlertBanner";
+import { PasswordField } from "../components/ui/PasswordField";
 import { INPUT_FIELD_CLASS, PRIMARY_BUTTON_CLASS } from "../components/ui/uiClasses";
 import { useAuth } from "../context/AuthContext";
 import { validateEmail } from "../utils/format";
@@ -90,22 +91,16 @@ export function LoginPage() {
           />
         </div>
 
-        <div>
-          <label htmlFor="login-password" className="block text-sm font-semibold text-zinc-800">
-            Password
-          </label>
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
-            className={INPUT_FIELD_CLASS}
-          />
-        </div>
+        <PasswordField
+          id="login-password"
+          name="password"
+          label="Password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Enter your password"
+        />
 
         <button
           type="submit"

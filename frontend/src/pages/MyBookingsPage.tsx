@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { fetchMyBookings } from "../api/bookings";
 import { ApiError } from "../api/client";
@@ -13,6 +13,12 @@ import type { BookingItem } from "../types/booking";
 
 export function MyBookingsPage() {
   const { accessToken, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleUnauthorized = useCallback(() => {
+    logout("Your session expired. Please sign in again.");
+    navigate("/login", { replace: true });
+  }, [logout, navigate]);
 
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -44,7 +50,7 @@ export function MyBookingsPage() {
           return;
         }
         if (error instanceof ApiError && error.status === 401) {
-          logout("Your session expired. Please sign in again.");
+          handleUnauthorized();
           return;
         }
         if (!signal?.aborted && !options.silent) {
@@ -60,7 +66,7 @@ export function MyBookingsPage() {
         }
       }
     },
-    [accessToken, logout],
+    [accessToken, handleUnauthorized],
   );
 
   useEffect(() => {
@@ -94,7 +100,7 @@ export function MyBookingsPage() {
     <div className="min-h-screen bg-[#F7F5F0] text-zinc-900">
       <Navbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="animate-fade-up mx-auto max-w-7xl overflow-x-hidden px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 border-b border-[#E6E1D8] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] font-bold tracking-[0.08em] text-[#D94E28] uppercase">
@@ -214,7 +220,7 @@ export function MyBookingsPage() {
           booking={selectedBookingForCancel}
           accessToken={accessToken}
           onClose={() => setSelectedBookingForCancel(null)}
-          onUnauthorized={() => logout("Your session expired. Please sign in again.")}
+          onUnauthorized={handleUnauthorized}
           onCancelSuccess={handleCancelSuccess}
           onStaleBookingDetected={handleStaleBookingDetected}
         />

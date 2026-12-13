@@ -63,10 +63,41 @@ const SAMPLE_EVENTS: EventItem[] = [
 ];
 
 describe("Step 9 User Auth & Upcoming Events SPA", () => {
-  it("redirects unauthenticated users from / to /login", () => {
+  it("renders the public homepage at / with slider, capabilities, and Login/Register links when unauthenticated", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const user = userEvent.setup();
     renderApp(["/"]);
 
-    expect(screen.getByRole("heading", { name: /sign in to your account/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /discover live events\. reserve your seats with confidence\./i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Discover upcoming events")).toBeInTheDocument();
+    expect(screen.getByText("Reserve seats accurately")).toBeInTheDocument();
+    expect(screen.getByText("Manage your passes")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /sign in to book tickets/i })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: /create an account/i })).toHaveAttribute("href", "/register");
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: /next slide/i }));
+    expect(screen.getByText(/conferences, workshops, and keynote halls/i)).toBeInTheDocument();
+  });
+
+  it("toggles password visibility with the monkey-eye control on login and register", async () => {
+    const user = userEvent.setup();
+    renderApp(["/login"]);
+
+    const passwordInput = screen.getByLabelText(/^password$/i) as HTMLInputElement;
+    expect(passwordInput.type).toBe("password");
+    const toggleBtn = screen.getByRole("button", { name: /show input text/i });
+    expect(toggleBtn.querySelector("[data-monkey-state]")?.getAttribute("data-monkey-state")).toBe("hidden");
+
+    await user.click(toggleBtn);
+    expect(passwordInput.type).toBe("text");
+    expect(
+      screen.getByRole("button", { name: /hide input text/i })
+        .querySelector("[data-monkey-state]")
+        ?.getAttribute("data-monkey-state"),
+    ).toBe("visible");
   });
 
   it("validates registration fields client-side before sending requests", async () => {

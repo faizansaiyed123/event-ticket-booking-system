@@ -4,24 +4,31 @@ import { AdminRoute } from "./components/AdminRoute";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { PublicOnlyRoute } from "./components/PublicOnlyRoute";
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyBookingsPage } from "./pages/MyBookingsPage";
+import { PublicLandingPage } from "./pages/PublicLandingPage";
 import { RegisterPage } from "./pages/RegisterPage";
+
+function RootEntryPage() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <HomePage /> : <PublicLandingPage />;
+}
 
 export function AppRoutes() {
   return (
     <ErrorBoundary>
       <Routes>
+        <Route path="/" element={<RootEntryPage />} />
+
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
         </Route>
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<HomePage />} />
           <Route path="/bookings" element={<MyBookingsPage />} />
         </Route>
 

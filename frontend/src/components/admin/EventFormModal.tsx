@@ -12,6 +12,7 @@ import {
 import { AlertBanner } from "../ui/AlertBanner";
 import { ModalShell } from "../ui/ModalShell";
 import {
+  DATETIME_INPUT_FIELD_CLASS,
   INPUT_FIELD_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
@@ -287,8 +288,8 @@ export function EventFormModal({
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="min-w-0 sm:col-span-3 md:col-span-1">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="min-w-0">
             <label
               htmlFor="admin-event-price"
               className="block text-xs font-semibold tracking-wide text-zinc-700"
@@ -308,7 +309,7 @@ export function EventFormModal({
             />
           </div>
 
-          <div className="min-w-0 sm:col-span-3 md:col-span-1">
+          <div className="min-w-0">
             <label
               htmlFor="admin-event-seats"
               className="block text-xs font-semibold tracking-wide text-zinc-700"
@@ -333,7 +334,7 @@ export function EventFormModal({
             ) : null}
           </div>
 
-          <div className="min-w-0 sm:col-span-3 md:col-span-1">
+          <div className="min-w-0 sm:col-span-2">
             <label
               htmlFor="admin-event-start-time"
               className="block text-xs font-semibold tracking-wide text-zinc-700"
@@ -347,7 +348,7 @@ export function EventFormModal({
               value={form.startTime}
               onChange={(e) => updateField("startTime", e.target.value)}
               disabled={isSubmitting}
-              className={INPUT_FIELD_CLASS}
+              className={DATETIME_INPUT_FIELD_CLASS}
             />
           </div>
         </div>

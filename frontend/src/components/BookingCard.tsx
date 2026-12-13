@@ -30,10 +30,10 @@ export function BookingCard({ booking, onCancelClick }: BookingCardProps) {
 
   return (
     <article
-      className={`flex h-full min-w-0 flex-col justify-between rounded-2xl border p-5 transition ${
+      className={`flex h-full min-w-0 flex-col justify-between rounded-2xl border p-5 transition duration-200 ${
         isCancelled
-          ? "border-[#E6E1D8] bg-[#FAF8F5]"
-          : "border-[#E6E1D8] border-l-4 border-l-emerald-700 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04)] hover:border-[#CFC6B8] hover:shadow-md"
+          ? "border-[#E6E1D8] bg-[#FAF8F5] shadow-xs"
+          : "border-[#E6E1D8] border-l-4 border-l-emerald-700 bg-white shadow-xs hover:border-[#CFC6B8] hover:shadow-sm"
       }`}
     >
       <div className="min-w-0">

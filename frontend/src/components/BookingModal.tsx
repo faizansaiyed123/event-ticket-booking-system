@@ -230,7 +230,7 @@ export function BookingModal({
                 onClick={() => handleStepChange(-1)}
                 disabled={isSubmitting || started || event.seats_available <= 0}
                 aria-label="Decrease ticket quantity"
-                className="min-h-[44px] min-w-[44px] rounded-xl border border-[#D8D2C7] bg-[#FAF8F5] text-base font-bold text-zinc-800 transition hover:border-[#BEB5A6] hover:bg-[#F3EFE8] focus:ring-2 focus:ring-[#D94E28] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[44px] min-w-[44px] cursor-pointer rounded-xl border border-[#D8D2C7] bg-[#FAF8F5] text-base font-bold text-zinc-800 transition duration-150 hover:border-[#BEB5A6] hover:bg-[#F3EFE8] active:scale-95 focus:ring-2 focus:ring-[#D94E28] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
               >
                 -
               </button>
@@ -249,7 +249,7 @@ export function BookingModal({
                 onClick={() => handleStepChange(1)}
                 disabled={isSubmitting || started || event.seats_available <= 0}
                 aria-label="Increase ticket quantity"
-                className="min-h-[44px] min-w-[44px] rounded-xl border border-[#D8D2C7] bg-[#FAF8F5] text-base font-bold text-zinc-800 transition hover:border-[#BEB5A6] hover:bg-[#F3EFE8] focus:ring-2 focus:ring-[#D94E28] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[44px] min-w-[44px] cursor-pointer rounded-xl border border-[#D8D2C7] bg-[#FAF8F5] text-base font-bold text-zinc-800 transition duration-150 hover:border-[#BEB5A6] hover:bg-[#F3EFE8] active:scale-95 focus:ring-2 focus:ring-[#D94E28] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
               >
                 +
               </button>

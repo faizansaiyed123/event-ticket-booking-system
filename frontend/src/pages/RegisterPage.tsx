@@ -5,6 +5,7 @@ import { registerUser } from "../api/auth";
 import { ApiError } from "../api/client";
 import { AuthLayout } from "../components/AuthLayout";
 import { AlertBanner } from "../components/ui/AlertBanner";
+import { PasswordField } from "../components/ui/PasswordField";
 import { INPUT_FIELD_CLASS, PRIMARY_BUTTON_CLASS } from "../components/ui/uiClasses";
 import { validateEmail, validateRegistrationPassword } from "../utils/format";
 
@@ -81,42 +82,27 @@ export function RegisterPage() {
           />
         </div>
 
-        <div>
-          <label htmlFor="register-password" className="block text-sm font-semibold text-zinc-800">
-            Password
-          </label>
-          <input
-            id="register-password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters with letters & numbers"
-            className={INPUT_FIELD_CLASS}
-          />
-        </div>
+        <PasswordField
+          id="register-password"
+          name="password"
+          label="Password"
+          autoComplete="new-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="At least 8 characters with letters & numbers"
+        />
 
-        <div>
-          <label
-            htmlFor="register-confirm-password"
-            className="block text-sm font-semibold text-zinc-800"
-          >
-            Confirm password
-          </label>
-          <input
-            id="register-confirm-password"
-            name="confirm_password"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Re-enter your password"
-            className={INPUT_FIELD_CLASS}
-          />
-        </div>
+        <PasswordField
+          id="register-confirm-password"
+          name="confirm_password"
+          label="Confirm password"
+          autoComplete="new-password"
+          required
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          placeholder="Re-enter your password"
+        />
 
         <button
           type="submit"

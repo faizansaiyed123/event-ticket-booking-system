@@ -42,10 +42,10 @@ export function EventCard({ event, onBookClick }: EventCardProps) {
 
   return (
     <article
-      className={`group flex h-full min-w-0 flex-col justify-between rounded-2xl border bg-white p-5 transition ${
+      className={`group flex h-full min-w-0 flex-col justify-between rounded-2xl border bg-white p-5 transition duration-200 ${
         bookable
-          ? "border-[#E6E1D8] shadow-[0_1px_2px_rgba(24,24,27,0.04)] hover:border-[#CFC6B8] hover:shadow-md"
-          : "border-[#E6E1D8] bg-[#FCFBF8]"
+          ? "border-[#E6E1D8] shadow-xs hover:border-[#CFC6B8] hover:shadow-sm"
+          : "border-[#E6E1D8] bg-[#FCFBF8] shadow-xs"
       }`}
     >
       <div className="min-w-0">

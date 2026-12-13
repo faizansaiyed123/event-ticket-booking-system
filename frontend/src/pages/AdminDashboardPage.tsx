@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { ApiError } from "../api/client";
 import { fetchUpcomingEvents } from "../api/events";
@@ -33,6 +34,12 @@ const BADGE_TONE_MAP = {
 
 export function AdminDashboardPage() {
   const { accessToken, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleUnauthorized = useCallback(() => {
+    logout("Your session expired. Please sign in again.");
+    navigate("/login", { replace: true });
+  }, [logout, navigate]);
 
   const [events, setEvents] = useState<EventItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -67,7 +74,7 @@ export function AdminDashboardPage() {
           return;
         }
         if (err instanceof ApiError && err.status === 401) {
-          logout("Your session expired. Please sign in again.");
+          handleUnauthorized();
           return;
         }
         if (!signal?.aborted && !options.silent) {
@@ -83,7 +90,7 @@ export function AdminDashboardPage() {
         }
       }
     },
-    [accessToken, logout],
+    [accessToken, handleUnauthorized],
   );
 
   useEffect(() => {
@@ -157,7 +164,7 @@ export function AdminDashboardPage() {
     <div className="min-h-screen bg-[#F7F5F0] text-zinc-900">
       <Navbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="animate-fade-up mx-auto max-w-7xl overflow-x-hidden px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 border-b border-[#E6E1D8] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] font-bold tracking-[0.08em] text-[#D94E28] uppercase">
@@ -406,7 +413,7 @@ export function AdminDashboardPage() {
           mode="create"
           accessToken={accessToken}
           onClose={() => setIsCreateOpen(false)}
-          onUnauthorized={() => logout("Your session expired. Please sign in again.")}
+          onUnauthorized={handleUnauthorized}
           onSuccess={handleEventSaved}
           onStaleEventDetected={handleStaleEventDetected}
         />
@@ -419,7 +426,7 @@ export function AdminDashboardPage() {
           event={eventToEdit}
           accessToken={accessToken}
           onClose={() => setEventToEdit(null)}
-          onUnauthorized={() => logout("Your session expired. Please sign in again.")}
+          onUnauthorized={handleUnauthorized}
           onSuccess={handleEventSaved}
           onStaleEventDetected={handleStaleEventDetected}
         />
@@ -431,7 +438,7 @@ export function AdminDashboardPage() {
           event={eventToAddSeats}
           accessToken={accessToken}
           onClose={() => setEventToAddSeats(null)}
-          onUnauthorized={() => logout("Your session expired. Please sign in again.")}
+          onUnauthorized={handleUnauthorized}
           onSuccess={handleSeatsAdded}
           onStaleEventDetected={handleStaleEventDetected}
         />
@@ -443,7 +450,7 @@ export function AdminDashboardPage() {
           event={eventToDelete}
           accessToken={accessToken}
           onClose={() => setEventToDelete(null)}
-          onUnauthorized={() => logout("Your session expired. Please sign in again.")}
+          onUnauthorized={handleUnauthorized}
           onSuccess={handleEventDeleted}
           onStaleEventDetected={handleStaleEventDetected}
         />

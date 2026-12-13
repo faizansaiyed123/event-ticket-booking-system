@@ -4,6 +4,7 @@ import type { EventSearchFilters } from "../types/event";
 import { isValidPriceInput, parseLocalDateTimeToIso } from "../utils/format";
 import { AlertBanner } from "./ui/AlertBanner";
 import {
+  DATETIME_INPUT_FIELD_CLASS,
   INPUT_FIELD_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
@@ -159,7 +160,7 @@ export function EventFilters({
   return (
     <section
       aria-label="Search and filter upcoming events"
-      className={`${SURFACE_CARD_CLASS} mt-6 p-4 sm:p-6`}
+      className={`${SURFACE_CARD_CLASS} mt-6 overflow-hidden p-4 sm:p-6`}
     >
       <form onSubmit={handleSubmit} noValidate>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-3.5">
@@ -293,7 +294,7 @@ export function EventFilters({
               type="datetime-local"
               value={values.startFrom}
               onChange={(e) => updateField("startFrom", e.target.value)}
-              className={INPUT_FIELD_CLASS}
+              className={DATETIME_INPUT_FIELD_CLASS}
             />
           </div>
 
@@ -309,7 +310,7 @@ export function EventFilters({
               type="datetime-local"
               value={values.startTo}
               onChange={(e) => updateField("startTo", e.target.value)}
-              className={INPUT_FIELD_CLASS}
+              className={DATETIME_INPUT_FIELD_CLASS}
             />
           </div>
         </div>
