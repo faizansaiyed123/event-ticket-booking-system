@@ -114,7 +114,9 @@ async def update_event(
     """Update an active event while preserving booked seat counts and unique codes."""
     event = (
         await session.execute(
-            select(Event).where(Event.id == event_id, Event.deleted_at.is_(None))
+            select(Event)
+            .where(Event.id == event_id, Event.deleted_at.is_(None))
+            .with_for_update()
         )
     ).scalar_one_or_none()
     if event is None:
