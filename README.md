@@ -538,7 +538,7 @@ AI tools significantly accelerated exploration, test authoring, UI iteration, an
 
 Complete, unedited AI conversation histories for both AI sessions used on this assessment are included in the root-level [`prompts/`](./prompts) directory:
 - [`prompts/01_ChatGPT-Conversation.md`](./prompts/01_ChatGPT-Conversation.md)
-- [`prompts/02_Antigravity-Conversation.md`](./prompts/02_Antigravity-Conversation.md)
+- [`prompts/02_Antigravity-Conversation.md`](./prompts/02_Antigravity-Conversation.jsonl)
 
 ---
 
